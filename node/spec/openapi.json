@@ -2391,7 +2391,7 @@
                 "type": "null"
               }
             ],
-            "description": "Same-session token (paid plans). Requests that share a token reuse the same browser identity, network exit, and cookies (returning visitor). Bounded TTL; opaque [A-Za-z0-9._-], max 128 chars.",
+            "description": "Same-session token (paid plans). Requests that share a token reuse the same browser identity, network exit, and cookies on return visits. Bounded TTL; opaque [A-Za-z0-9._-], max 128 chars.",
             "title": "Session"
           },
           "stream": {
@@ -2898,7 +2898,7 @@
                 "type": "null"
               }
             ],
-            "description": "Explicit identity claim (IdentityRequest shape: operating system, browser, device_model, viewport, locale, timezone, reuse_identity_seed). viewport is optional: a desktop claim (windows/macos/linux) without viewport defaults to \"any\" (a prevalence-weighted real windowed size for that claim, the same draw as the population default). A mobile claim (ios/android) takes its viewport from device_model; without device_model a prevalence-weighted catalog device is drawn. Omit identity_config entirely to draw a population identity for the requested engine. reuse_identity_seed (returning visitor): send back the `reuse_identity_seed` value a previous create from YOUR org returned to get the same device again; it is scoped to your organization server-side (another org sending the same value gets an unrelated device). identity_id is NOT a replay handle; a non-integer value is ignored (fresh device).",
+            "description": "Explicit identity claim (IdentityRequest shape: operating system, browser, device_model, viewport, locale, timezone, reuse_identity_seed). viewport is optional: a desktop claim (windows/macos/linux) without viewport defaults to \"any\" (a prevalence-weighted real windowed size for that claim, the same draw as the population default). A mobile claim (ios/android) takes its viewport from device_model; without device_model a prevalence-weighted catalog device is drawn. Omit identity_config entirely to draw a population identity for the requested engine. reuse_identity_seed (returning browser identity): send back the `reuse_identity_seed` value a previous create from YOUR org returned to get the same device again; it is scoped to your organization server-side (another org sending the same value gets an unrelated device). identity_id is NOT a replay handle; a non-integer value is ignored (fresh device).",
             "title": "Identity Config"
           },
           "identity_country": {
