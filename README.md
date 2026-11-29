@@ -9,7 +9,7 @@
 
 ### Move through the web like a ghost.
 
-**GhostCrawl is a cloud browser API for web scraping, crawling, and data extraction.**
+GhostCrawl is a cloud browser API for web scraping, crawling, and data extraction.
 Real Chrome, Firefox, and WebKit browsers in the cloud, so your agents and
 scrapers get reliable page results without managing a single browser, queue, or exit.
 
@@ -30,7 +30,7 @@ scrapers get reliable page results without managing a single browser, queue, or 
 [MCP](https://mcp.ghostcrawl.io) ·
 [Examples](examples/)
 
-⭐ **[If GhostCrawl is useful to you, a star helps other developers find it.](https://github.com/ghostcrawl/ghostcrawl/stargazers)**
+⭐ [If GhostCrawl is useful to you, a star helps other developers find it.](https://github.com/ghostcrawl/ghostcrawl/stargazers)
 
 <a href="https://buymeacoffee.com/ghostcrawl"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="180" /></a>
 
@@ -47,15 +47,15 @@ or structured JSON.
 
 It works two ways, same API and SDKs for both:
 
-- **Managed cloud:** point a client at `api.ghostcrawl.io` and go. We run the
+- Managed cloud: point a client at `api.ghostcrawl.io` and go. We run the
   browsers, pick the engine, and route every request automatically. Nothing to
   operate.
-- **Self-host:** run the container on your own machine, your own IP, your own
+- Self-host: run the container on your own machine, your own IP, your own
   data. Free forever.
 
-GhostCrawl is **MCP-native**: connect *your* AI agent or IDE to the same API over
+GhostCrawl is MCP-native: connect *your* AI agent or IDE to the same API over
 MCP on the managed cloud (`mcp.ghostcrawl.io`) or inside the self-host Docker
-image. GhostCrawl does not run an AI model on cloud or self-host today — MCP is
+image. GhostCrawl does not run an AI model on cloud or self-host today. MCP is
 the connection surface for tools you already use. There is no separate public
 MCP server package.
 
@@ -63,17 +63,17 @@ MCP server package.
 
 ## Why GhostCrawl?
 
-- **Real browsers, real behavior.** Real Chrome, Firefox, and WebKit render every
+- Real browsers, real behavior. Real Chrome, Firefox, and WebKit render every
   page like a real visitor, so you get complete, faithful data at scale. One API,
   one balance.
-- **One API, every workflow.** Scrape, crawl, extract structured data, control a
+- One API, every workflow. Scrape, crawl, extract structured data, control a
   live session, run SERP queries, store results, on one consistent surface.
-- **MCP-native.** Point your AI agent at GhostCrawl's cloud MCP or the MCP
+- MCP-native. Point your AI agent at GhostCrawl's cloud MCP or the MCP
   endpoint inside the self-host Docker image (proprietary; not a public package).
-  GhostCrawl provides the browsers and tools — you bring the model.
-- **Typed SDKs.** First-class SDKs for Python, Node/TypeScript, Go, Java, C#/.NET,
-  Ruby, and PHP — plus a CLI and a LangChain integration.
-- **Run it free.** The self-host image is free; the cloud adds managed routing,
+  GhostCrawl provides the browsers and tools, you bring the model.
+- Typed SDKs. First-class SDKs for Python, Node/TypeScript, Go, Java, C#/.NET,
+  Ruby, and PHP, plus a CLI and a LangChain integration.
+- Run it free. The self-host image is free; the cloud adds managed routing,
   higher concurrency, and live session view.
 
 ---
@@ -82,16 +82,16 @@ MCP server package.
 
 | Capability | What it does |
 |------------|--------------|
-| **Scrape** | Fetch a single page rendered by a real browser → HTML / Markdown / text. |
-| **Crawl** | Follow links from a seed URL with depth and page limits; resumable runs. |
-| **Extract** | Pull structured JSON from a page against a schema you provide. Deterministic by default — reads the structured data pages already embed and fills your schema, no model to configure. |
-| **Browser control** | Drive a live session: navigate, click, type, scroll, screenshot. |
-| **Agent (MCP)** | Give an agent a goal; it navigates and acts to complete it. |
-| **Search / SERP** | Query search engines and verticals (web, news, shopping, and more). |
-| **Sessions** | Sticky, reusable browser sessions with consistent identity. |
-| **Identity profiles** | Persistent, coherent browser identities that survive across runs. |
-| **Storage** | Datasets, screenshots, and recordings, managed for you. |
-| **Authentic browser identity** | Every session presents a coherent, authentic browser identity. |
+| Scrape | Fetch a single page rendered by a real browser → HTML / Markdown / text. |
+| Crawl | Follow links from a seed URL with depth and page limits; resumable runs. |
+| Extract | Pull structured JSON from a page against a schema you provide. Deterministic by default, reads the structured data pages already embed and fills your schema, no model to configure. |
+| Browser control | Drive a live session: navigate, click, type, scroll, screenshot. |
+| Agent (MCP) | Give an agent a goal; it navigates and acts to complete it. |
+| Search / SERP | Query search engines and verticals (web, news, shopping, and more). |
+| Sessions | Sticky, reusable browser sessions with consistent identity. |
+| Identity profiles | Persistent, coherent browser identities that survive across runs. |
+| Storage | Datasets, screenshots, and recordings, managed for you. |
+| Authentic browser identity | Every session presents a coherent, authentic browser identity. |
 
 ---
 
@@ -105,7 +105,7 @@ sent as a bearer token on every request.
 
 ### 2. Call the API
 
-**curl:**
+curl:
 
 ```bash
 curl https://api.ghostcrawl.io/v1/scrape \
@@ -114,7 +114,7 @@ curl https://api.ghostcrawl.io/v1/scrape \
   -d '{"url": "https://example.com", "format": "markdown"}'
 ```
 
-**Python** ([`ghostcrawl`](https://pypi.org/project/ghostcrawl/)):
+Python ([`ghostcrawl`](https://pypi.org/project/ghostcrawl/)):
 
 ```bash
 pip install ghostcrawl
@@ -128,7 +128,7 @@ result = client.scrape(url="https://example.com", format="markdown")
 print(result)
 ```
 
-**Node / TypeScript** ([`@ghostcrawl/sdk`](https://www.npmjs.com/package/@ghostcrawl/sdk)):
+Node / TypeScript ([`@ghostcrawl/sdk`](https://www.npmjs.com/package/@ghostcrawl/sdk)):
 
 ```bash
 npm install @ghostcrawl/sdk
@@ -142,14 +142,14 @@ const result = await client.scrape({ url: 'https://example.com', format: 'markdo
 console.log(result);
 ```
 
-**CLI** ([`@ghostcrawl/cli`](https://www.npmjs.com/package/@ghostcrawl/cli)):
+CLI ([`@ghostcrawl/cli`](https://www.npmjs.com/package/@ghostcrawl/cli)):
 
 ```bash
 npm install -g @ghostcrawl/cli
 ghostcrawl scrape https://example.com --engine chrome
 ```
 
-**LangChain** ([`ghostcrawl-langchain`](https://pypi.org/project/ghostcrawl-langchain/)):
+LangChain ([`ghostcrawl-langchain`](https://pypi.org/project/ghostcrawl-langchain/)):
 
 ```bash
 pip install ghostcrawl-langchain
@@ -157,7 +157,7 @@ pip install ghostcrawl-langchain
 
 ```python
 import os
-os.environ["GHOSTCRAWL_API_KEY"] = "YOUR_API_KEY"  # pragma: allowlist secret — documentation placeholder
+os.environ["GHOSTCRAWL_API_KEY"] = "YOUR_API_KEY"  # pragma: allowlist secret, documentation placeholder
 
 from ghostcrawl_langchain import GhostCrawlScrapeTool
 
@@ -172,11 +172,11 @@ extract, agent, and MCP examples, live in [`examples/`](examples/).
 Prefer clicking first? The site playground at
 [ghostcrawl.io/#playground](https://ghostcrawl.io/#playground) shows real
 scrape / extract / screenshot / crawl responses (cached engine output) with
-copy-paste SDK snippets — no key required to look.
+copy-paste SDK snippets, no key required to look.
 
 ---
 
-## Ghostopia — see the workforce
+## Ghostopia, see the workforce
 
 [Ghostopia](https://github.com/ghostcrawl/ghostopia) is a visual scraping
 workforce powered by GhostCrawl: a pixel-art town where every ghost is a real
@@ -190,16 +190,16 @@ CSV/JSON.
 
 ## Use it from an agent (MCP)
 
-MCP lets **your** AI agent or IDE drive GhostCrawl. GhostCrawl does not ship or
-host an AI model on cloud or self-host today — you connect the tools you already
+MCP lets your AI agent or IDE drive GhostCrawl. GhostCrawl does not ship or
+host an AI model on cloud or self-host today, you connect the tools you already
 use to our browsers.
 
-MCP is part of the **cloud service** and the **self-host Docker image** (both
+MCP is part of the cloud service and the self-host Docker image (both
 proprietary under the [Software License](https://docs.ghostcrawl.io/legal/eula)).
-This repository ships MIT **client** examples and SDK wrappers only — not an MCP
+This repository ships MIT client examples and SDK wrappers only, not an MCP
 server you install from GitHub or PyPI.
 
-**Cloud** — point any MCP-capable agent at `mcp.ghostcrawl.io` with your API key:
+Cloud, point any MCP-capable agent at `mcp.ghostcrawl.io` with your API key:
 
 ```json
 {
@@ -214,7 +214,7 @@ server you install from GitHub or PyPI.
 }
 ```
 
-**Self-host** — after the Docker image is running, use
+Self-host, after the Docker image is running, use
 `http://localhost:47700/mcp` with the same API key. See
 [`examples/mcp/`](examples/mcp/) and [docs.ghostcrawl.io/self-host](https://docs.ghostcrawl.io/self-host).
 
@@ -224,7 +224,7 @@ server you install from GitHub or PyPI.
 
 Run GhostCrawl on your own machine. Your compute, your IP, your data.
 
-**Easiest (Linux, macOS, Windows):** download the Docker-only launcher and run it.
+Easiest (Linux, macOS, Windows): download the Docker-only launcher and run it.
 It handles the RAM filesystem, storage, localhost binding, health check, and lifecycle.
 
 ```bash
@@ -232,22 +232,22 @@ curl -fsSLO https://dev.ghostcrawl.io/ghostcrawl.sh && chmod +x ghostcrawl.sh
 ./ghostcrawl.sh start
 ```
 
-The same launcher runs on Linux, macOS and Windows — one shared, shell-safe command set,
+The same launcher runs on Linux, macOS and Windows, one shared, shell-safe command set,
 with no Windows-only installer. It prompts for your API key. Commands: `start`, `stop`,
 `restart`, `status`, `logs`, `update`, `uninstall`. Dashboard:
-`http://localhost:47700/dashboard`. Full guide — all six install requirements and inline
+`http://localhost:47700/dashboard`. Full guide, all six install requirements and inline
 PowerShell equivalents on one page:
 [docs.ghostcrawl.io/self-host](https://docs.ghostcrawl.io/self-host).
 
 Advanced: [`docker-compose.yml.template`](docker-compose.yml.template) or the full
 [docs.ghostcrawl.io/self-host](https://docs.ghostcrawl.io/self-host) guide. The
-published image is `linux/amd64` only — native on Intel/x86. There is no public
-`linux/arm64` tag yet. **Apple Silicon (M-series)** and
-**ARM Windows** run the amd64 image via Docker Desktop emulation today.
+published image is `linux/amd64` only, native on Intel/x86. There is no public
+`linux/arm64` tag yet. Apple Silicon (M-series) and
+ARM Windows run the amd64 image via Docker Desktop emulation today.
 
-Free tier = **one browser per engine** + stock Windows Chrome / Windows Firefox /
-Mac Safari. **Self-host Plus ($9/mo)** or any paid plan unlocks more seats and
-premium routing / identities / behavior — choose **Contact sales** in the
+Free tier = one browser per engine + stock Windows Chrome / Windows Firefox /
+Mac Safari. Self-host Plus ($9/mo) or any paid plan unlocks more seats and
+premium routing / identities / behavior, choose Contact sales in the
 [cloud dashboard](https://app.ghostcrawl.io/dashboard/contact?plan=selfhost_bundle).
 
 > Managed exit routing is a cloud-only feature. Self-host requests egress from
@@ -259,10 +259,10 @@ premium routing / identities / behavior — choose **Contact sales** in the
 
 The self-host image is free forever (with the seat limits above). Add **Self-host
 Plus ($9/mo)** for more seats plus premium routing, identities, and behavior via
-**Contact sales** — those are included free on every paid cloud plan.
+Contact sales, those are included free on every paid cloud plan.
 
-Cloud plans are metered in **credits**. A request spends credits based on how much
-**data** it pulls and how hard the target is to reach, so cost scales with the work:
+Cloud plans are metered in credits. A request spends credits based on how much
+data it pulls and how hard the target is to reach, so cost scales with the work:
 light pages on standard targets use the fewest credits, while large or media-heavy
 pages and protected targets use more, all from one balance. You're only charged for
 what your jobs actually use. Top up anytime; top-ups never expire.
@@ -318,8 +318,8 @@ The GhostCrawl client toolkit in this repository (the SDKs, the CLI, the example
 cookbook, and the docs) is released under the [MIT License](LICENSE), so you can
 embed and build on it freely. © GhostCrawl, LLC.
 
-The managed cloud service and the self-host engine image — including the MCP
-server that ships with them — are a separate, commercially licensed product under
+The managed cloud service and the self-host engine image, including the MCP
+server that ships with them, are a separate, commercially licensed product under
 the [GhostCrawl Software License](https://docs.ghostcrawl.io/legal/eula) and
 [Terms of Service](https://docs.ghostcrawl.io/legal/terms). Using the cloud API
 or running the self-host image requires a valid GhostCrawl account.
@@ -330,6 +330,6 @@ or running the self-host image requires a valid GhostCrawl account.
 
 <img src="images/github-social.png" alt="GhostCrawl · move through the web like a ghost" width="640">
 
-**[Get started at ghostcrawl.io →](https://ghostcrawl.io)**
+[Get started at ghostcrawl.io →](https://ghostcrawl.io)
 
 </div>
