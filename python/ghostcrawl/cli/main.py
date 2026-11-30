@@ -340,8 +340,8 @@ def _validate_key(api_key: str, base_url: str) -> None:
 # ---------------------------------------------------------------------------
 
 # Customer-safe image tag — never expose engine codenames or internal mechanics
-# on this surface (self-host ships as ghostcrawl:2.4.0 on get.ghostcrawl.io).
-_SELF_HOST_IMAGE = "get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.0"
+# on this surface (self-host ships as ghostcrawl:2.4.1 on get.ghostcrawl.io).
+_SELF_HOST_IMAGE = "get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.1"
 _SELF_HOST_BASE_URL = "http://localhost:47700"
 
 _SELF_HOST_CONFIG_TEMPLATE = f"""# GhostCrawl self-host configuration.

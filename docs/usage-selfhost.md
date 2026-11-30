@@ -26,7 +26,7 @@ on one page — is [docs.ghostcrawl.io/self-host](https://docs.ghostcrawl.io/sel
 **Advanced — docker run directly:**
 
 ```bash
-docker pull get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.0
+docker pull get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.1
 docker volume create gc-data
 docker run -d --name ghostcrawl --restart unless-stopped \
   -p 127.0.0.1:47700:47700 \
@@ -35,7 +35,7 @@ docker run -d --name ghostcrawl --restart unless-stopped \
   -e GHOSTCRAWL_EULA_ACCEPTED=1 \
   -e GHOSTCRAWL_API_KEY="$GC_API_KEY" \
   -e GHOSTCRAWL_LOCAL_PORT=47700 \
-  get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.0
+  get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.1
 ```
 
 Set `GC_API_KEY` to your account key first. Do not add `--rm`: keeping a failed
@@ -135,7 +135,7 @@ concurrency uses more CPU/RAM on **your** machine.
 ## Updating
 
 ```bash
-docker pull get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.0
+docker pull get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.1
 docker rm -f ghostcrawl
 # re-run the docker run command above
 ```

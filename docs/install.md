@@ -37,7 +37,7 @@ ghostcrawl init   # prompts for gck_live_… ; writes ./ghostcrawl.toml
 Canonical path — pull and run the image:
 
 ```bash
-docker pull get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.0
+docker pull get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.1
 ```
 
 Full flags (EULA, key, tmpfs, health, first scrape):
