@@ -1,0 +1,40 @@
+# docker-compose.yml — GhostCrawl self-host
+#
+# Preferred: follow https://docs.ghostcrawl.io/self-host (`docker run --tmpfs …,exec`).
+# Compose-native RAM mount — no host setup required. Docker Compose v2.20+/v5 passes
+# mount options through, so `/run/gc` is exec-enabled RAM (nothing hits disk).
+# On macOS/Windows, Docker Desktop provisions this automatically.
+#
+# Then copy this file to docker-compose.yml, create a sibling .env:
+#
+#   GHOSTCRAWL_API_KEY=gck_live_YOUR_KEY  # pragma: allowlist secret
+#   # or: GHOSTCRAWL_LICENSE_KEY=…
+#   GHOSTCRAWL_EULA_ACCEPTED=1
+#
+# and run:
+#
+#   docker compose up -d
+#   docker compose logs -f | grep LOCAL_ADMIN_READY
+#
+# Full guide: docs/usage-selfhost.md  ·  https://docs.ghostcrawl.io/self-host
+
+services:
+  ghostcrawl:
+    image: get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.1
+    ports:
+      - "127.0.0.1:47700:47700"
+    environment:
+      GHOSTCRAWL_EULA_ACCEPTED: "${GHOSTCRAWL_EULA_ACCEPTED:-1}"
+      # Prefer the API key from your account (exchanges for an engine license at boot).
+      GHOSTCRAWL_API_KEY: "${GHOSTCRAWL_API_KEY:-}"
+      # Or set a license JWT directly (optional if API key is set):
+      GHOSTCRAWL_LICENSE_KEY: "${GHOSTCRAWL_LICENSE_KEY:-}"
+      GHOSTCRAWL_LOCAL_PORT: "47700"
+    tmpfs:
+      - /run/gc:rw,exec,size=2g,mode=1777
+    volumes:
+      - gc-data:/data
+    restart: unless-stopped
+
+volumes:
+  gc-data:

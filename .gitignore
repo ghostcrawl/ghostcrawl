@@ -9,5 +9,4 @@ node_modules/
 
 # Local config / env
 .env
-docker-compose.yml
 *.local
