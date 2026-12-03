@@ -99,9 +99,7 @@ MCP server package.
 
 ### 1. Get an API key
 
-Create an account at [ghostcrawl.io](https://ghostcrawl.io), verify your email,
-log in, and mint a key from your dashboard. Keys look like `gck_live_…` and are
-sent as a bearer token on every request.
+Self-hosting? Get a free key with just your email at [ghostcrawl.io/self-host](https://ghostcrawl.io/self-host) — no account, no card. For the managed cloud, create an account at [ghostcrawl.io](https://ghostcrawl.io), verify your email, log in, and mint a key from your dashboard. Keys look like `gck_live_…` and are sent as a bearer token on every request.
 
 ### 2. Call the API
 
@@ -224,6 +222,8 @@ Self-host, after the Docker image is running, use
 
 Run GhostCrawl on your own machine. Your compute, your IP, your data.
 
+Get your free key first: one email at [ghostcrawl.io/self-host](https://ghostcrawl.io/self-host), no account — the key is emailed to you.
+
 Easiest (Linux, macOS, Windows): download the Docker-only launcher and run it.
 It handles the RAM filesystem, storage, localhost binding, health check, and lifecycle.
 
@@ -257,7 +257,7 @@ premium routing / identities / behavior, choose Contact sales in the
 
 ## Pricing
 
-The self-host image is free forever (with the seat limits above). Add **Self-host
+The self-host image is free forever (with the seat limits above) — get your free key at [ghostcrawl.io/self-host](https://ghostcrawl.io/self-host), no account. Add **Self-host
 Plus ($9/mo)** for more seats plus premium routing, identities, and behavior via
 Contact sales, those are included free on every paid cloud plan.
 
@@ -322,7 +322,8 @@ The managed cloud service and the self-host engine image, including the MCP
 server that ships with them, are a separate, commercially licensed product under
 the [GhostCrawl Software License](https://docs.ghostcrawl.io/legal/eula) and
 [Terms of Service](https://docs.ghostcrawl.io/legal/terms). Using the cloud API
-or running the self-host image requires a valid GhostCrawl account.
+requires a valid GhostCrawl account; running the self-host image needs only a free
+key from [ghostcrawl.io/self-host](https://ghostcrawl.io/self-host), no account.
 
 ---
 

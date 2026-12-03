@@ -36,7 +36,7 @@
     "test:parity": "vitest run --config vitest.parity.config.ts"
   },
   "dependencies": {
-    "@ghostcrawl/sdk": "^2.4.1",
+    "@ghostcrawl/sdk": "^2.4.0",
     "commander": "^14.0.3"
   },
   "devDependencies": {
