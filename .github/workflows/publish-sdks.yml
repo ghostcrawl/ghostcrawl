@@ -54,14 +54,19 @@ jobs:
           npm install -g npm@11.5.1
           npm --version
 
+      # The public tree carries no test suites (sync excludes tests/), so the
+      # packages' prepublishOnly test leg cannot run here. Build explicitly,
+      # then pack with --ignore-scripts; this spike proves build + packing.
       - name: npm dry-run packing (sdk, then cli)
         run: |
           cd node
           npm ci
-          npm publish --dry-run --access public
+          npm run build
+          npm publish --dry-run --ignore-scripts --access public
           cd ../node-cli
           npm ci
-          npm publish --dry-run --access public
+          npm run build
+          npm publish --dry-run --ignore-scripts --access public
 
       - name: Set up Python
         uses: actions/setup-python@0a5c61591373683505ea898e09a3ea4f39ef2b9c  # v5.0.0
@@ -123,13 +128,28 @@ jobs:
           if [ "$fail" != 0 ]; then exit 1; fi
           echo "version-equals-tag OK: $VERSION"
 
+      # Build explicitly, then publish with --ignore-scripts: the public
+      # tree carries no test suites, so prepublishOnly's test leg cannot
+      # run here (surfaced by the 217 dry-run spike).
+      - name: Build sdk package
+        working-directory: node
+        run: |
+          npm ci
+          npm run build
+
       - name: Publish sdk package
         working-directory: node
-        run: npm publish --access public --provenance
+        run: npm publish --ignore-scripts --access public --provenance
+
+      - name: Build cli package
+        working-directory: node-cli
+        run: |
+          npm ci
+          npm run build
 
       - name: Publish cli package
         working-directory: node-cli
-        run: npm publish --access public --provenance
+        run: npm publish --ignore-scripts --access public --provenance
 
   publish-pypi:
     name: Publish PyPI projects (trusted publishing)
