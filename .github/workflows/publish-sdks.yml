@@ -28,10 +28,19 @@ jobs:
         run: |
           RESP=$(curl -sLSH "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://github.com/ghostcrawl")
-          TOKEN=$(printf '%s' "$RESP" | jq -r '.value // empty')
+          TOKEN=$(printf '%s' "$RESP" | jq -r '.value // empty' 2>/dev/null || true)
+          if [ -z "$TOKEN" ]; then TOKEN=$(printf '%s' "$RESP" | tr -d '[:space:]'); fi
           if [ -z "$TOKEN" ]; then echo "::error::no OIDC token minted"; exit 1; fi
-          printf '%s' "$TOKEN" | jq -r \
-            '{repository, repository_owner, repository_visibility, runner_environment, workflow_ref, ref, event_name}'
+          printf '%s' "$TOKEN" | python3 -c "
+          import sys, base64, json
+          tok = sys.stdin.read().strip()
+          seg = tok.split('.')[1]
+          seg += '=' * (-len(seg) % 4)
+          d = json.loads(base64.urlsafe_b64decode(seg))
+          keys = ['repository', 'repository_owner', 'repository_visibility',
+                  'runner_environment', 'workflow_ref', 'ref', 'event_name', 'sub']
+          print(json.dumps({k: d.get(k) for k in keys}, indent=2))
+          "
 
       - name: Set up Node
         uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8  # v4.0.2
