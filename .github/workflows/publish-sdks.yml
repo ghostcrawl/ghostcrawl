@@ -56,17 +56,20 @@ jobs:
 
       # The public tree carries no test suites (sync excludes tests/), so the
       # packages' prepublishOnly test leg cannot run here. Build explicitly,
-      # then pack with --ignore-scripts; this spike proves build + packing.
+      # then pack with --ignore-scripts. Packing uses `npm pack` (not publish
+      # --dry-run): publish dry-run registry-checks the version and refuses
+      # the already-published current version, while npm pack proves the
+      # same build + tarball contents without contacting the registry.
       - name: npm dry-run packing (sdk, then cli)
         run: |
           cd node
           npm ci
           npm run build
-          npm publish --dry-run --ignore-scripts --access public
+          npm pack --ignore-scripts --json
           cd ../node-cli
           npm ci
           npm run build
-          npm publish --dry-run --ignore-scripts --access public
+          npm pack --ignore-scripts --json
 
       - name: Set up Python
         uses: actions/setup-python@0a5c61591373683505ea898e09a3ea4f39ef2b9c  # v5.0.0
