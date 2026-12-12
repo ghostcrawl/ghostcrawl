@@ -1,0 +1,174 @@
+name: Publish SDKs
+
+# Hosted publish workflow for this public repository.
+# Tag pushes publish; manual dispatch runs dry-run spikes only (no publish).
+# Publishing uses short-lived OIDC credentials minted per job; no long-lived
+# registry token is stored in this repository. Trusted-publisher
+# configuration is created by the operator inside the publish window.
+
+on:
+  push:
+    tags:
+      - 'v*.*.*-sdk'
+  workflow_dispatch:
+
+jobs:
+  spike:
+    name: Dry-run spike (OIDC claims + packing)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+
+      - name: Print OIDC claims
+        run: |
+          RESP=$(curl -sLSH "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://github.com/ghostcrawl")
+          TOKEN=$(printf '%s' "$RESP" | jq -r '.value // empty')
+          if [ -z "$TOKEN" ]; then echo "::error::no OIDC token minted"; exit 1; fi
+          printf '%s' "$TOKEN" | jq -r \
+            '{repository, repository_owner, repository_visibility, runner_environment, workflow_ref, ref, event_name}'
+
+      - name: Set up Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8  # v4.0.2
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Pin npm CLI for trusted publishing
+        run: |
+          npm install -g npm@11.5.1
+          npm --version
+
+      - name: npm dry-run packing (sdk, then cli)
+        run: |
+          cd node
+          npm ci
+          npm publish --dry-run --access public
+          cd ../node-cli
+          npm ci
+          npm publish --dry-run --access public
+
+      - name: Set up Python
+        uses: actions/setup-python@0a5c61591373683505ea898e09a3ea4f39ef2b9c  # v5.0.0
+        with:
+          python-version: '3.12'
+
+      - name: Build Python dists and run twine check
+        run: |
+          pip install build twine
+          python -m build --outdir /tmp/dist-python python
+          python -m build --outdir /tmp/dist-python-langchain python-langchain
+          twine check /tmp/dist-python/*
+          twine check /tmp/dist-python-langchain/*
+
+  publish-npm:
+    name: Publish npm packages (trusted publishing)
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8  # v4.0.2
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Pin npm CLI for trusted publishing
+        run: |
+          npm install -g npm@11.5.1
+          npm --version
+
+      - name: version-equals-tag
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          VERSION="${TAG#v}"
+          VERSION="${VERSION%-sdk}"
+          fail=0
+          check_json() {
+            got=$(python3 -c "import json;print(json.load(open('$1'))['version'])")
+            if [ "$got" != "$VERSION" ]; then
+              echo "::error::$1 version ($got) does not match tag ($VERSION)"; fail=1
+            fi
+          }
+          check_json node/package.json
+          check_json node-cli/package.json
+          for p in python/pyproject.toml python-langchain/pyproject.toml; do
+            got=$(grep -E '^version = ' "$p" | head -1 | sed -E 's/version = "([^"]+)"/\1/')
+            base=$(printf '%s' "$got" | sed -E 's/\.?(post|dev|rc|a|b)[0-9]*$//')
+            if [ "$base" != "$VERSION" ]; then
+              echo "::error::$p base version ($base, from $got) does not match tag ($VERSION)"; fail=1
+            fi
+          done
+          if [ "$fail" != 0 ]; then exit 1; fi
+          echo "version-equals-tag OK: $VERSION"
+
+      - name: Publish sdk package
+        working-directory: node
+        run: npm publish --access public --provenance
+
+      - name: Publish cli package
+        working-directory: node-cli
+        run: npm publish --access public --provenance
+
+  publish-pypi:
+    name: Publish PyPI projects (trusted publishing)
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+
+      - name: Set up Python
+        uses: actions/setup-python@0a5c61591373683505ea898e09a3ea4f39ef2b9c  # v5.0.0
+        with:
+          python-version: '3.12'
+
+      - name: version-equals-tag
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          VERSION="${TAG#v}"
+          VERSION="${VERSION%-sdk}"
+          fail=0
+          for p in python/pyproject.toml python-langchain/pyproject.toml; do
+            got=$(grep -E '^version = ' "$p" | head -1 | sed -E 's/version = "([^"]+)"/\1/')
+            base=$(printf '%s' "$got" | sed -E 's/\.?(post|dev|rc|a|b)[0-9]*$//')
+            if [ "$base" != "$VERSION" ]; then
+              echo "::error::$p base version ($base, from $got) does not match tag ($VERSION)"; fail=1
+            fi
+          done
+          if [ "$fail" != 0 ]; then exit 1; fi
+          echo "version-equals-tag OK: $VERSION"
+
+      - name: Build Python dists
+        run: |
+          pip install build twine
+          python -m build python
+          python -m build python-langchain
+          twine check python/dist/*
+          twine check python-langchain/dist/*
+
+      - name: Publish ghostcrawl to PyPI
+        uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc  # v1.12.4
+        with:
+          packages-dir: python/dist/
+
+      - name: Publish ghostcrawl-langchain to PyPI
+        uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc  # v1.12.4
+        with:
+          packages-dir: python-langchain/dist/
