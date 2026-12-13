@@ -81,7 +81,7 @@ jobs:
 
       - name: Build Python dists and run twine check
         run: |
-          pip install "build==1.2.2" "twine==6.1.0"  # pinned toolchain (WR-11): unpinned floats are forbidden in publish jobs
+          pip install "build==1.2.2" "twine==7.0.0"  # pinned toolchain (WR-11): unpinned floats are forbidden in publish jobs
           python -m build --outdir /tmp/dist-python python
           python -m build --outdir /tmp/dist-python-langchain python-langchain
           twine check /tmp/dist-python/*
@@ -190,7 +190,7 @@ jobs:
 
       - name: Build Python dists
         run: |
-          pip install "build==1.2.2" "twine==6.1.0"  # pinned toolchain (WR-11): unpinned floats are forbidden in publish jobs
+          pip install "build==1.2.2" "twine==7.0.0"  # pinned toolchain (WR-11): unpinned floats are forbidden in publish jobs
           python -m build python
           python -m build python-langchain
           twine check python/dist/*
