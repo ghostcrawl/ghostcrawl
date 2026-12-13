@@ -200,14 +200,21 @@ jobs:
       # 2026-12-13): API-token publish via PYPI_API_TOKEN repo secret;
       # trusted-publisher configs deferred post-publish. Deviation from
       # the 217 zero-token shape recorded in 220 step-pypi.md.
+      # OG-6 #2 twine-direct (2026-12-13): the gh-action-pypi-publish
+      # v1.12.4 bundled twine rejects Metadata-Version 2.5 wheels, so
+      # uploads run through the locally-proven twine 7.0.0 installed by
+      # the build step above. --skip-existing adjudicates the already-live
+      # core 2.4.2 (proven by registry read) without claiming a re-publish.
       - name: Publish ghostcrawl to PyPI
-        uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc  # v1.12.4
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          packages-dir: python/dist/
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+          TWINE_REPOSITORY_URL: https://upload.pypi.org/legacy/
+        run: twine upload --skip-existing python/dist/*
 
       - name: Publish ghostcrawl-langchain to PyPI
-        uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc  # v1.12.4
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          packages-dir: python-langchain/dist/
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+          TWINE_REPOSITORY_URL: https://upload.pypi.org/legacy/
+        run: twine upload --skip-existing python-langchain/dist/*
