@@ -165,7 +165,7 @@ jobs:
 
   publish-pypi:
     name: Publish PyPI projects (trusted publishing)
-    if: false  # TEMPORARY 220 sequencing (220-04): PyPI leg complete in 220-03, must not re-fire on the npm tag — REMOVE when restoring steady state
+    if: startsWith(github.ref, 'refs/tags/')  # steady state restored after 220-04 (2026-12-13): both jobs enabled, exact trigger pair unchanged
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
