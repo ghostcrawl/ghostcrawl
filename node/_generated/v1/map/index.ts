@@ -12,7 +12,7 @@ import { type BaseRequestBuilder, type Parsable, type ParsableFactory, type Requ
 export interface MapRequestBuilder extends BaseRequestBuilder<MapRequestBuilder> {
     /**
      * sitemap URL discovery. 1. The seed URL is validated against private/loopback/metadata targets. 2. The request is quota-checked. 3. URLs are discovered from the site's sitemaps. 4. Results are filtered to the same registrable domain by default. 5. An optional case-insensitive substring filter is applied to URLs. 6. Results are capped at 10000 regardless of the requested limit.
-     * @param body Firecrawl-compatible /v1/map request body.camelCase field names per Firecrawl spec (noqa: N815 silences pydanticnaming convention warnings for intentional camelCase).
+     * @param body Compatible /v1/map request body.camelCase field names by design (noqa: N815 silences pydanticnaming convention warnings for intentional camelCase).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {Promise<MapResponse>}
      * @throws {HTTPValidationError} error when the service returns a 422 status code
@@ -20,7 +20,7 @@ export interface MapRequestBuilder extends BaseRequestBuilder<MapRequestBuilder>
      post(body: MapBody, requestConfiguration?: RequestConfiguration<object> | undefined) : Promise<MapResponse | undefined>;
     /**
      * sitemap URL discovery. 1. The seed URL is validated against private/loopback/metadata targets. 2. The request is quota-checked. 3. URLs are discovered from the site's sitemaps. 4. Results are filtered to the same registrable domain by default. 5. An optional case-insensitive substring filter is applied to URLs. 6. Results are capped at 10000 regardless of the requested limit.
-     * @param body Firecrawl-compatible /v1/map request body.camelCase field names per Firecrawl spec (noqa: N815 silences pydanticnaming convention warnings for intentional camelCase).
+     * @param body Compatible /v1/map request body.camelCase field names by design (noqa: N815 silences pydanticnaming convention warnings for intentional camelCase).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @returns {RequestInformation}
      */

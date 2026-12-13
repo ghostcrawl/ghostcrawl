@@ -50,13 +50,36 @@ from importlib.metadata import version as _pkg_version
 # Back-compat aliases: ``GhostCrawl`` / ``Client`` -> GhostCrawlClient, and
 # ``ProviderConfigError``.
 # ---------------------------------------------------------------------------
-from ._ghostcrawl import (
-    AsyncGhostCrawl,
-    Client,
-    GhostCrawl,
-    ProviderConfigError,
-    SyncGhostCrawl,
-)
+# Lazy re-exports: importing ._ghostcrawl pulls the Kiota serializer
+# registrations (~300ms measured). PEP 562 __getattr__ defers that until a
+# name is actually touched — `import ghostcrawl` no longer pays it.
+_LAZY_MAP = {
+    **{n: "_ghostcrawl" for n in (
+        "AsyncGhostCrawl", "Client", "GhostCrawl", "ProviderConfigError",
+        "SyncGhostCrawl")},
+    **{n: "facade" for n in (
+        "APIError", "AuthenticationError", "CrawlRunsClient", "DatasetsClient",
+        "GhostCrawlClient", "GhostCrawlConnectionError", "GhostCrawlError",
+        "GhostCrawlTimeoutError", "InvalidRequestError", "KVClient",
+        "PaymentRequiredError", "ProfilesClient", "RateLimitError",
+        "RecordingsClient", "SchedulesClient", "ScrapeError",
+        "SessionsClient", "WebhooksClient")},
+}
+_LAZY_NAMES = frozenset(_LAZY_MAP)
+
+
+def __getattr__(name: str):
+    mod_name = _LAZY_MAP.get(name)
+    if mod_name is not None:
+        import importlib
+
+        mod = importlib.import_module(f".{mod_name}", __name__)
+        return getattr(mod, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(set(globals()) | _LAZY_NAMES)
 
 # ---------------------------------------------------------------------------
 # Typed-but-dict-accessible result models. Imported straight from the
@@ -87,26 +110,7 @@ from .errors.codes import (
 # ---------------------------------------------------------------------------
 # Canonical client + idiomatic surface (Kiota-backed facade)
 # ---------------------------------------------------------------------------
-from .facade import (
-    APIError,
-    AuthenticationError,
-    CrawlRunsClient,
-    DatasetsClient,
-    GhostCrawlClient,
-    GhostCrawlConnectionError,
-    GhostCrawlError,
-    GhostCrawlTimeoutError,
-    InvalidRequestError,
-    KVClient,
-    PaymentRequiredError,
-    ProfilesClient,
-    RateLimitError,
-    RecordingsClient,
-    SchedulesClient,
-    ScrapeError,
-    SessionsClient,
-    WebhooksClient,
-)
+# facade names are lazy via __getattr__ above (Kiota import deferred)
 
 # ---------------------------------------------------------------------------
 # Request-parameter + retry helpers (standalone ergonomic extensions).

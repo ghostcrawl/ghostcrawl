@@ -11,7 +11,7 @@ Behaviour:
 * ``--token-path PATH``   — file to write the token to (atomic, mode 0o600).
 
 Atomic write: write to ``<path>.tmp`` then ``Path.replace()``.
-The phone-home reader opens the file fresh each cycle, so an atomic rename is
+The license reader opens the file fresh each cycle, so an atomic rename is
 invisible to it. POSIX rename(2) preserves the 0o600 mode bits set on the temp
 file.
 

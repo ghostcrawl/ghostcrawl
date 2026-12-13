@@ -34,7 +34,7 @@ class MapRequestBuilder(BaseRequestBuilder):
     async def post(self,body: MapBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[MapResponse]:
         """
         sitemap URL discovery. 1. The seed URL is validated against private/loopback/metadata targets. 2. The request is quota-checked. 3. URLs are discovered from the site's sitemaps. 4. Results are filtered to the same registrable domain by default. 5. An optional case-insensitive substring filter is applied to URLs. 6. Results are capped at 10000 regardless of the requested limit.
-        param body: Firecrawl-compatible /v1/map request body. naming convention warnings for intentional camelCase).
+        param body: Compatible /v1/map request body. naming convention warnings for intentional camelCase).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[MapResponse]
         """
@@ -57,7 +57,7 @@ class MapRequestBuilder(BaseRequestBuilder):
     def to_post_request_information(self,body: MapBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
         sitemap URL discovery. 1. The seed URL is validated against private/loopback/metadata targets. 2. The request is quota-checked. 3. URLs are discovered from the site's sitemaps. 4. Results are filtered to the same registrable domain by default. 5. An optional case-insensitive substring filter is applied to URLs. 6. Results are capped at 10000 regardless of the requested limit.
-        param body: Firecrawl-compatible /v1/map request body. naming convention warnings for intentional camelCase).
+        param body: Compatible /v1/map request body. naming convention warnings for intentional camelCase).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 @dataclass
 class MapBody(AdditionalDataHolder, Parsable):
     """
-    Firecrawl-compatible /v1/map request body. naming convention warnings for intentional camelCase).
+    Compatible /v1/map request body. naming convention warnings for intentional camelCase).
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)

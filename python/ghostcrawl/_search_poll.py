@@ -103,12 +103,14 @@ async def poll_search_job(
             return latest
         wait_s = retry_after if retry_after is not None else DEFAULT_POLL_INTERVAL
         wait_s = max(0.0, min(wait_s, remaining))
-        if wait_s > 0:
-            await asyncio.sleep(wait_s)
-            if time.monotonic() >= deadline:
-                return latest
-
-        resp = await http.get(url, headers=dict(headers))
+        # Long-poll server-side (holds up to 30s or until terminal)
+        # instead of sleeping client-side for Retry-After. If the server
+        # answers instantly (old server ignoring ?wait=), the fallback sleep
+        # below preserves the previous pacing.
+        _poll_url = url + ("&" if "?" in url else "?") + f"wait={int(min(30.0, remaining))}"
+        _req_t0 = time.monotonic()
+        resp = await http.get(_poll_url, headers=dict(headers))
+        _req_elapsed = time.monotonic() - _req_t0
         status = resp.status_code
         if status == 404:
             if terminal_on_404:
@@ -124,3 +126,6 @@ async def poll_search_job(
         if isinstance(data, dict) and data:
             latest = data
         retry_after = parse_retry_after(resp.headers.get("Retry-After"))
+        if _req_elapsed < 2.0 and wait_s > 0:
+            # Server did not long-poll (old server): keep the classic pacing.
+            await asyncio.sleep(min(wait_s, max(0.0, deadline - time.monotonic())))

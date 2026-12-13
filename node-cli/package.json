@@ -1,6 +1,6 @@
 {
   "name": "@ghostcrawl/cli",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "GhostCrawl command-line interface",
   "homepage": "https://github.com/ghostcrawl/ghostcrawl",
   "repository": {
