@@ -89,7 +89,7 @@ jobs:
 
   publish-npm:
     name: Publish npm packages (trusted publishing)
-    if: false  # TEMPORARY 220 sequencing (220-03): npm leg fires from v2.4.2 tag in 220-04 — REMOVE when re-enabling
+    if: startsWith(github.ref, 'refs/tags/')  # re-enabled for 220-04 window (2026-12-13; token-mode per amendment)
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -142,9 +142,14 @@ jobs:
           npm ci
           npm run build
 
+      # Window key-mode (D-220-10 superseded 2026-12-13): NPM_TOKEN repo
+      # secret auth; --provenance dropped (attestations need trusted
+      # configs, deferred post-publish — amendment disposition, 220-04).
       - name: Publish sdk package
         working-directory: node
-        run: npm publish --ignore-scripts --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --ignore-scripts --access public
 
       - name: Build cli package
         working-directory: node-cli
@@ -154,11 +159,13 @@ jobs:
 
       - name: Publish cli package
         working-directory: node-cli
-        run: npm publish --ignore-scripts --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --ignore-scripts --access public
 
   publish-pypi:
     name: Publish PyPI projects (trusted publishing)
-    if: startsWith(github.ref, 'refs/tags/')
+    if: false  # TEMPORARY 220 sequencing (220-04): PyPI leg complete in 220-03, must not re-fire on the npm tag — REMOVE when restoring steady state
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
