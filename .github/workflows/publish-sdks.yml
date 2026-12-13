@@ -10,7 +10,7 @@ on:
   push:
     tags:
       # Window scoping (2026-12-13): exact window tags only, no globs,
-      # so v2.4.2-nuget can never cross-fire this workflow.
+      # so the NuGet tag can never cross-fire this workflow.
       - 'v2.4.2-sdk'
       - 'v2.4.2'
   workflow_dispatch:
