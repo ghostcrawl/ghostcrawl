@@ -9,7 +9,10 @@ name: Publish SDKs
 on:
   push:
     tags:
-      - 'v*.*.*-sdk'
+      # Window scoping (2026-12-13): exact window tags only, no globs,
+      # so v2.4.2-nuget can never cross-fire this workflow.
+      - 'v2.4.2-sdk'
+      - 'v2.4.2'
   workflow_dispatch:
 
 jobs:
@@ -78,7 +81,7 @@ jobs:
 
       - name: Build Python dists and run twine check
         run: |
-          pip install build twine
+          pip install "build==1.2.2" "twine==6.1.0"  # pinned toolchain (WR-11): unpinned floats are forbidden in publish jobs
           python -m build --outdir /tmp/dist-python python
           python -m build --outdir /tmp/dist-python-langchain python-langchain
           twine check /tmp/dist-python/*
@@ -86,7 +89,7 @@ jobs:
 
   publish-npm:
     name: Publish npm packages (trusted publishing)
-    if: startsWith(github.ref, 'refs/tags/')
+    if: false  # TEMPORARY 220 sequencing (220-03): npm leg fires from v2.4.2 tag in 220-04 — REMOVE when re-enabling
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -123,9 +126,8 @@ jobs:
           check_json node-cli/package.json
           for p in python/pyproject.toml python-langchain/pyproject.toml; do
             got=$(grep -E '^version = ' "$p" | head -1 | sed -E 's/version = "([^"]+)"/\1/')
-            base=$(printf '%s' "$got" | sed -E 's/\.?(post|dev|rc|a|b)[0-9]*$//')
-            if [ "$base" != "$VERSION" ]; then
-              echo "::error::$p base version ($base, from $got) does not match tag ($VERSION)"; fail=1
+            if [ "$got" != "$VERSION" ]; then
+              echo "::error::$p version ($got) does not match tag ($VERSION) — exact match required, pre-release suffixes are never stripped"; fail=1
             fi
           done
           if [ "$fail" != 0 ]; then exit 1; fi
@@ -179,9 +181,8 @@ jobs:
           fail=0
           for p in python/pyproject.toml python-langchain/pyproject.toml; do
             got=$(grep -E '^version = ' "$p" | head -1 | sed -E 's/version = "([^"]+)"/\1/')
-            base=$(printf '%s' "$got" | sed -E 's/\.?(post|dev|rc|a|b)[0-9]*$//')
-            if [ "$base" != "$VERSION" ]; then
-              echo "::error::$p base version ($base, from $got) does not match tag ($VERSION)"; fail=1
+            if [ "$got" != "$VERSION" ]; then
+              echo "::error::$p version ($got) does not match tag ($VERSION) — exact match required, pre-release suffixes are never stripped"; fail=1
             fi
           done
           if [ "$fail" != 0 ]; then exit 1; fi
@@ -189,18 +190,24 @@ jobs:
 
       - name: Build Python dists
         run: |
-          pip install build twine
+          pip install "build==1.2.2" "twine==6.1.0"  # pinned toolchain (WR-11): unpinned floats are forbidden in publish jobs
           python -m build python
           python -m build python-langchain
           twine check python/dist/*
           twine check python-langchain/dist/*
 
+      # Window key-mode (D-220-10 superseded by operator decision
+      # 2026-12-13): API-token publish via PYPI_API_TOKEN repo secret;
+      # trusted-publisher configs deferred post-publish. Deviation from
+      # the 217 zero-token shape recorded in 220 step-pypi.md.
       - name: Publish ghostcrawl to PyPI
         uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc  # v1.12.4
         with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
           packages-dir: python/dist/
 
       - name: Publish ghostcrawl-langchain to PyPI
         uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc  # v1.12.4
         with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
           packages-dir: python-langchain/dist/
