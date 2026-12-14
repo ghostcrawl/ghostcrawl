@@ -89,7 +89,10 @@ jobs:
 
   publish-npm:
     name: Publish npm packages (trusted publishing)
-    if: startsWith(github.ref, 'refs/tags/')  # re-enabled for 220-04 window (2026-12-13; token-mode per amendment)
+    # WR-03: bound to its exact tag + push event in steady state. A
+    # workflow_dispatch run can never publish (publish jobs are skipped
+    # wholesale on dispatch; dispatch runs the spike job's dry paths).
+    if: github.event_name == 'push' && github.ref_name == 'v2.4.2'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -165,7 +168,9 @@ jobs:
 
   publish-pypi:
     name: Publish PyPI projects (trusted publishing)
-    if: startsWith(github.ref, 'refs/tags/')  # steady state restored after 220-04 (2026-12-13): both jobs enabled, exact trigger pair unchanged
+    # WR-03: PyPI fires ONLY on its own SDK tag (never on the npm tag);
+    # workflow_dispatch skips publish jobs entirely (dry paths only).
+    if: github.event_name == 'push' && github.ref_name == 'v2.4.2-sdk'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

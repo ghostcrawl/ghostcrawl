@@ -1,8 +1,9 @@
 name: Publish registries (NuGet)
 
 # Public-hosted NuGet publish workflow (window-created, key-mode).
-# Trigger: exact tag v2.4.2-nuget. Publish steps gate on the tag ref;
-# workflow_dispatch runs pack/assert dry paths only.
+# Trigger: exact tag v2.4.2-nuget (push event only). The push STEP is
+# gated on push+exact-tag, so workflow_dispatch runs the pack/assert
+# dry paths only and can never publish.
 # Key-mode per D-220-10 supersession (operator decision 2026-12-13):
 # NUGET_API_KEY repo secret; trusted-publishing login deferred
 # post-publish. Deviation recorded in 220 step-nuget.md.
@@ -16,7 +17,9 @@ on:
 jobs:
   publish-nuget:
     name: Publish GhostCrawlApi to NuGet (key-mode)
-    if: startsWith(github.ref, 'refs/tags/')
+    # WR-03: runs on workflow_dispatch (pack/assert dry paths) and on
+    # the exact v2.4.2-nuget tag push (which alone reaches the push step).
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name == 'v2.4.2-nuget')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -48,4 +51,7 @@ jobs:
           PYEOF
 
       - name: Push package to NuGet
+        # WR-03: publish step skipped on workflow_dispatch (dry-run-only
+        # in effect) and on any ref other than the exact nuget tag.
+        if: github.event_name == 'push' && github.ref_name == 'v2.4.2-nuget'
         run: dotnet nuget push csharp/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}
