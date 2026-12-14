@@ -54,4 +54,8 @@ jobs:
         # WR-03: publish step skipped on workflow_dispatch (dry-run-only
         # in effect) and on any ref other than the exact nuget tag.
         if: github.event_name == 'push' && github.ref_name == 'v2.4.2-nuget'
-        run: dotnet nuget push csharp/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}
+        # WR-07: the API key reaches the shell via env only — never
+        # interpolated into the run command text / process argv script.
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push csharp/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
