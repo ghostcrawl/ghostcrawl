@@ -1,10 +1,16 @@
 name: Publish SDKs
 
 # Hosted publish workflow for this public repository.
-# Tag pushes publish; manual dispatch runs dry-run spikes only (no publish).
-# Publishing uses short-lived OIDC credentials minted per job; no long-lived
-# registry token is stored in this repository. Trusted-publisher
-# configuration is created by the operator inside the publish window.
+# Tag pushes publish (each publish job bound to its exact tag + push
+# event); manual dispatch runs the dry-run spike job only — publish
+# jobs are skipped wholesale on dispatch and can never publish.
+# Key-mode per D-220-10 supersession (operator decision 2026-12-13):
+# long-lived repo secrets (NPM_TOKEN, PYPI_API_TOKEN) ARE stored in
+# this repository and consumed via env. Trusted-publisher configs are
+# owed post-publish; until they exist the publish jobs need (and
+# carry) no id-token permission — token-mode publish never mints an
+# OIDC token. Only the dispatch-only spike job prints OIDC claims
+# diagnostically and retains id-token: write.
 
 on:
   push:
@@ -52,7 +58,7 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
-      - name: Pin npm CLI for trusted publishing
+      - name: Pin npm CLI
         run: |
           npm install -g npm@11.5.1
           npm --version
@@ -88,14 +94,14 @@ jobs:
           twine check /tmp/dist-python-langchain/*
 
   publish-npm:
-    name: Publish npm packages (trusted publishing)
+    name: Publish npm packages (key-mode)
     # WR-03: bound to its exact tag + push event in steady state. A
     # workflow_dispatch run can never publish (publish jobs are skipped
     # wholesale on dispatch; dispatch runs the spike job's dry paths).
     if: github.event_name == 'push' && github.ref_name == 'v2.4.2'
     runs-on: ubuntu-latest
+    # Key-mode: no id-token permission (token publish mints no OIDC).
     permissions:
-      id-token: write
       contents: read
     steps:
       - name: Checkout
@@ -108,7 +114,7 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
-      - name: Pin npm CLI for trusted publishing
+      - name: Pin npm CLI
         run: |
           npm install -g npm@11.5.1
           npm --version
@@ -167,14 +173,15 @@ jobs:
         run: npm publish --ignore-scripts --access public
 
   publish-pypi:
-    name: Publish PyPI projects (trusted publishing)
+    name: Publish PyPI projects (key-mode)
     # WR-03: PyPI fires ONLY on its own SDK tag (never on the npm tag);
     # workflow_dispatch skips publish jobs entirely (dry paths only).
     if: github.event_name == 'push' && github.ref_name == 'v2.4.2-sdk'
     runs-on: ubuntu-latest
     environment: pypi
+    # Key-mode: no id-token permission (twine token upload mints no OIDC;
+    # the pypi environment no longer gates an unused OIDC mint).
     permissions:
-      id-token: write
       contents: read
     steps:
       - name: Checkout
