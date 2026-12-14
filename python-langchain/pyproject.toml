@@ -1,5 +1,10 @@
 [build-system]
-requires = ["hatchling"]
+# WR-05 (220 review): pin the build backend. Unpinned hatchling drifted
+# to Metadata-Version 2.5 at publish time and broke the immutable PyPI
+# window (runs 49165668255 / 49166960659). hatchling==1.27.0 emits
+# Metadata-Version 2.4 (proven locally: twine 6.1.0 check PASS and
+# twine 7.0.0 check PASS); 1.28+ emits 2.5. Do not float this pin.
+requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"
 
 [project]
