@@ -224,6 +224,9 @@ jobs:
       # uploads run through the locally-proven twine 7.0.0 installed by
       # the build step above. --skip-existing adjudicates the already-live
       # core 2.4.2 (proven by registry read) without claiming a re-publish.
+      # WR-06: --skip-existing is retained ONLY behind the live-digest
+      # verify step below — a skipped upload can never go green unless
+      # what is live provably IS what this run built.
       - name: Publish ghostcrawl to PyPI
         env:
           TWINE_USERNAME: __token__
@@ -237,3 +240,43 @@ jobs:
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
           TWINE_REPOSITORY_URL: https://upload.pypi.org/legacy/
         run: twine upload --skip-existing python-langchain/dist/*
+
+      # WR-06: post-upload live-digest verify for BOTH PyPI projects.
+      # Reads the version JSON and asserts every built dist's sha256
+      # equals the digest PyPI serves (core-already-live case is thus
+      # VERIFIED by digest, never assumed from a silent skip). Retries
+      # through propagation lag; exhaustion fails the job.
+      - name: Verify live PyPI digests equal built dists
+        run: |
+          python3 - <<'PYEOF'
+          import glob, hashlib, json, os, time, urllib.request
+          TAG = os.environ['GITHUB_REF'][len('refs/tags/'):]
+          VERSION = TAG[1:].removesuffix('-sdk')
+          projects = {
+              'ghostcrawl': sorted(glob.glob('python/dist/*')),
+              'ghostcrawl-langchain': sorted(glob.glob('python-langchain/dist/*')),
+          }
+          for pkg, dists in projects.items():
+              assert dists, f'no built dists for {pkg}'
+              url = f'https://pypi.org/pypi/{pkg}/{VERSION}/json'
+              doc = None
+              last = None
+              for _ in range(12):
+                  try:
+                      with urllib.request.urlopen(url, timeout=30) as r:
+                          doc = json.load(r)
+                      break
+                  except Exception as exc:
+                      last = exc
+                      time.sleep(10)
+              if doc is None:
+                  raise SystemExit(f'FAIL: {pkg} {VERSION} not readable at {url}: {last}')
+              live = {u['filename']: u['digests']['sha256'] for u in doc['urls']}
+              for path in dists:
+                  name = os.path.basename(path)
+                  with open(path, 'rb') as fh:
+                      got = hashlib.sha256(fh.read()).hexdigest()
+                  assert live.get(name) == got, f'{pkg}/{name}: live={live.get(name)} built={got}'
+                  print(f'{pkg}/{name} live digest OK')
+          print('live PyPI digests == built dists for', VERSION)
+          PYEOF
