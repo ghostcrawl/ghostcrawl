@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ....models.cdp_url_request import CdpUrlRequest
     from ....models.problem_details import ProblemDetails
+    from .url_post_response import UrlPostResponse
 
 class UrlRequestBuilder(BaseRequestBuilder):
     """
@@ -30,12 +31,12 @@ class UrlRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/cdp/url", path_parameters)
     
-    async def post(self,body: CdpUrlRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,body: CdpUrlRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[UrlPostResponse]:
         """
         Mint a short-TTL signed URL for cloud CDP access. Returns 200 {"url": "wss://.", "expires_in_seconds": 120} on success.
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[UrlPostResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -49,7 +50,9 @@ class UrlRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .url_post_response import UrlPostResponse
+
+        return await self.request_adapter.send_async(request_info, UrlPostResponse, error_mapping)
     
     def to_post_request_information(self,body: CdpUrlRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

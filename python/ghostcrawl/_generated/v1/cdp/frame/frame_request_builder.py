@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ....models.cdp_frame_request import CdpFrameRequest
     from ....models.problem_details import ProblemDetails
+    from .frame_post_response import FramePostResponse
 
 class FrameRequestBuilder(BaseRequestBuilder):
     """
@@ -30,12 +31,12 @@ class FrameRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/cdp/frame", path_parameters)
     
-    async def post(self,body: CdpFrameRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,body: CdpFrameRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[FramePostResponse]:
         """
-        Capture a JPEG frame of a live browser session. Returns a single base64-encoded JPEG frame of a live interactive session. Gating: 1. Tenant authentication 2. Revocation check 3. 4. Session ownership (the session must belong to the authenticated organisation) Returns 200 {"format":"jpeg","data":"<base64>","engine","width","height"} on success; 403 cdp_not_enabled (tier) / cdp_revoked; 404 session_not_found; 502 frame_failed.
+        Capture a single JPEG frame from a live browser session. Purpose: grab a still image of a running, interactive session for a live-view preview. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `session_id` (required) identifies the live session; `quality` (optional, 1-100, default 60) sets JPEG quality. Request: POST /v1/cdp/frame with a JSON body such as {"session_id": "sess_123", "quality": 60}. Success: 200 with {"format": "jpeg", "data": "<base64-jpeg>", "engine": "chrome", "width": 1280, "height": 720}. Errors: 401 for missing credentials, 403 when live view is not enabled for your plan or access has been revoked, 404 when the session is not found, and 502 if the frame could not be captured. Billing: each capture counts toward your plan's request quota. Limits: one frame per call; poll at a reasonable interval. Access is enforced in four steps: authentication, a revocation check, an entitlement check, and Ownership verification that the session belongs to your account. Data and privacy: this operation reads a transient frame from your own session and returns it in the response; GhostCrawl does not retain the frame or the captured page content. See the Privacy Policy and Cookie Notice for retention details.
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[FramePostResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -49,11 +50,13 @@ class FrameRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .frame_post_response import FramePostResponse
+
+        return await self.request_adapter.send_async(request_info, FramePostResponse, error_mapping)
     
     def to_post_request_information(self,body: CdpFrameRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Capture a JPEG frame of a live browser session. Returns a single base64-encoded JPEG frame of a live interactive session. Gating: 1. Tenant authentication 2. Revocation check 3. 4. Session ownership (the session must belong to the authenticated organisation) Returns 200 {"format":"jpeg","data":"<base64>","engine","width","height"} on success; 403 cdp_not_enabled (tier) / cdp_revoked; 404 session_not_found; 502 frame_failed.
+        Capture a single JPEG frame from a live browser session. Purpose: grab a still image of a running, interactive session for a live-view preview. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `session_id` (required) identifies the live session; `quality` (optional, 1-100, default 60) sets JPEG quality. Request: POST /v1/cdp/frame with a JSON body such as {"session_id": "sess_123", "quality": 60}. Success: 200 with {"format": "jpeg", "data": "<base64-jpeg>", "engine": "chrome", "width": 1280, "height": 720}. Errors: 401 for missing credentials, 403 when live view is not enabled for your plan or access has been revoked, 404 when the session is not found, and 502 if the frame could not be captured. Billing: each capture counts toward your plan's request quota. Limits: one frame per call; poll at a reasonable interval. Access is enforced in four steps: authentication, a revocation check, an entitlement check, and Ownership verification that the session belongs to your account. Data and privacy: this operation reads a transient frame from your own session and returns it in the response; GhostCrawl does not retain the frame or the captured page content. See the Privacy Policy and Cookie Notice for retention details.
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from .detach.detach_request_builder import DetachRequestBuilder
     from .item.with_id_or_name_item_request_builder import WithId_or_nameItemRequestBuilder
+    from .storage_states_get_response import StorageStatesGetResponse
     from .storage_states_post_request_body import StorageStatesPostRequestBody
 
 class StorageStatesRequestBuilder(BaseRequestBuilder):
@@ -46,11 +47,11 @@ class StorageStatesRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id_or_name"] = id_or_name
         return WithId_or_nameItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[StorageStatesRequestBuilderGetQueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[StorageStatesRequestBuilderGetQueryParameters]] = None) -> Optional[StorageStatesGetResponse]:
         """
-        owner-scoped cursor pagination.
+        List storage states with cursor pagination. Purpose: retrieve the saved browser storage states in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page. Request: GET /v1/storage-states?limit=20. Success: 200 with a cursor-paginated page whose items are storage-state metadata objects (id, name, cookie_count, origins_count, blob_bytes, created_at, updated_at). Errors: 401 for missing credentials, 403 if your key lacks read permission, and 404 when a requested storage state does not exist. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns metadata only, the encrypted cookie blob is never included. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[StorageStatesGetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -62,7 +63,9 @@ class StorageStatesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .storage_states_get_response import StorageStatesGetResponse
+
+        return await self.request_adapter.send_async(request_info, StorageStatesGetResponse, error_mapping)
     
     async def post(self,body: StorageStatesPostRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
@@ -87,7 +90,7 @@ class StorageStatesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[StorageStatesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        owner-scoped cursor pagination.
+        List storage states with cursor pagination. Purpose: retrieve the saved browser storage states in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page. Request: GET /v1/storage-states?limit=20. Success: 200 with a cursor-paginated page whose items are storage-state metadata objects (id, name, cookie_count, origins_count, blob_bytes, created_at, updated_at). Errors: 401 for missing credentials, 403 if your key lacks read permission, and 404 when a requested storage state does not exist. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns metadata only, the encrypted cookie blob is never included. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -133,7 +136,7 @@ class StorageStatesRequestBuilder(BaseRequestBuilder):
     @dataclass
     class StorageStatesRequestBuilderGetQueryParameters():
         """
-        owner-scoped cursor pagination.
+        List storage states with cursor pagination. Purpose: retrieve the saved browser storage states in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page. Request: GET /v1/storage-states?limit=20. Success: 200 with a cursor-paginated page whose items are storage-state metadata objects (id, name, cookie_count, origins_count, blob_bytes, created_at, updated_at). Errors: 401 for missing credentials, 403 if your key lacks read permission, and 404 when a requested storage state does not exist. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns metadata only, the encrypted cookie blob is never included. See the Privacy Policy and Cookie Notice.
         """
         cursor: Optional[str] = None
 

@@ -55,6 +55,31 @@ container lets you read its logs. You need:
 Compose users: copy [`docker-compose.yml.template`](../docker-compose.yml.template)
 and run `docker compose up -d` (requires Compose v2.20+/v5). The launcher is simpler.
 
+### Persistence (`/data`)
+
+User state (key/value data, datasets, profiles, schedules, …) lives in one
+SQLite file, `/data/selfhost-userstate.db`, on the `gc-data` volume — it
+survives container recreate and image upgrades. The container runs as uid
+`65532`; a **fresh** named volume inherits the correct ownership from the
+image automatically. Two cases need a one-time fix, and the container now
+refuses to start (exit 81, with these instructions in the log) rather than
+silently losing state:
+
+- a `gc-data` volume created by an older image, or
+- a bind-mounted host directory not owned by uid `65532`:
+
+```bash
+docker run --rm -v gc-data:/data --user 0 --entrypoint /bin/sh \
+  get.ghostcrawl.io/ghostcrawl/ghostcrawl:2.4.1 \
+  -c 'chown -R 65532:65532 /data'
+# bind mount instead: chown -R 65532:65532 <host-dir>
+```
+
+Verify persistence: create a value, recreate the container
+(`docker rm ghostcrawl` + the `docker run` above, same volume), and read the
+value back. Back up by copying the volume:
+`docker run --rm -v gc-data:/data -v "$PWD:/backup" --entrypoint /bin/sh <image> -c 'cp /data/selfhost-userstate.db /backup/'`.
+
 ### Platforms & architecture
 
 The published self-host image is `linux/amd64` — native on Intel/x86, and it stays

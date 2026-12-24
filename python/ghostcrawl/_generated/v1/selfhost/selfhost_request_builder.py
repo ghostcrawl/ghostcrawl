@@ -7,6 +7,10 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .byo.byo_request_builder import ByoRequestBuilder
+    from .confirm.confirm_request_builder import ConfirmRequestBuilder
+    from .confirm_new_key.confirm_new_key_request_builder import ConfirmNewKeyRequestBuilder
+    from .request_key.request_key_request_builder import RequestKeyRequestBuilder
+    from .request_new_key.request_new_key_request_builder import RequestNewKeyRequestBuilder
 
 class SelfhostRequestBuilder(BaseRequestBuilder):
     """
@@ -29,5 +33,41 @@ class SelfhostRequestBuilder(BaseRequestBuilder):
         from .byo.byo_request_builder import ByoRequestBuilder
 
         return ByoRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def confirm(self) -> ConfirmRequestBuilder:
+        """
+        The confirm property
+        """
+        from .confirm.confirm_request_builder import ConfirmRequestBuilder
+
+        return ConfirmRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def confirm_new_key(self) -> ConfirmNewKeyRequestBuilder:
+        """
+        The confirmNewKey property
+        """
+        from .confirm_new_key.confirm_new_key_request_builder import ConfirmNewKeyRequestBuilder
+
+        return ConfirmNewKeyRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def request_key(self) -> RequestKeyRequestBuilder:
+        """
+        The requestKey property
+        """
+        from .request_key.request_key_request_builder import RequestKeyRequestBuilder
+
+        return RequestKeyRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def request_new_key(self) -> RequestNewKeyRequestBuilder:
+        """
+        The requestNewKey property
+        """
+        from .request_new_key.request_new_key_request_builder import RequestNewKeyRequestBuilder
+
+        return RequestNewKeyRequestBuilder(self.request_adapter, self.path_parameters)
     
 

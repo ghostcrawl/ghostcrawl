@@ -14,9 +14,10 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ...models.agent_completed_envelope import AgentCompletedEnvelope
     from ...models.agent_request import AgentRequest
     from ...models.error_envelope import ErrorEnvelope
-    from .agent404_error import Agent404Error
+    from .agent_completed_envelope404_error import AgentCompletedEnvelope404Error
 
 class AgentRequestBuilder(BaseRequestBuilder):
     """
@@ -31,12 +32,12 @@ class AgentRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/agent", path_parameters)
     
-    async def post(self,body: AgentRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,body: AgentRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[AgentCompletedEnvelope]:
         """
-        BETA / opt-in. The REST agent lane is disabled by default and returns 404 until enabled for your account/deployment, see the 404 response below. The agent capability is generally available via the MCP `ghostcrawl_agent` tool; this REST surface is still stabilising. Contact support to enable it.
+        BETA / opt-in. The REST agent lane is disabled by default and returns 404 until enabled for your account/deployment (see the 404 response below). The agent capability is generally available via the MCP `ghostcrawl_agent` tool; this REST surface is still stabilising. Contact support to enable it.
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[AgentCompletedEnvelope]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -44,20 +45,22 @@ class AgentRequestBuilder(BaseRequestBuilder):
             body, request_configuration
         )
         from ...models.error_envelope import ErrorEnvelope
-        from .agent404_error import Agent404Error
+        from .agent_completed_envelope404_error import AgentCompletedEnvelope404Error
 
         error_mapping: dict[str, type[ParsableFactory]] = {
             "400": ErrorEnvelope,
-            "404": Agent404Error,
+            "404": AgentCompletedEnvelope404Error,
             "503": ErrorEnvelope,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from ...models.agent_completed_envelope import AgentCompletedEnvelope
+
+        return await self.request_adapter.send_async(request_info, AgentCompletedEnvelope, error_mapping)
     
     def to_post_request_information(self,body: AgentRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        BETA / opt-in. The REST agent lane is disabled by default and returns 404 until enabled for your account/deployment, see the 404 response below. The agent capability is generally available via the MCP `ghostcrawl_agent` tool; this REST surface is still stabilising. Contact support to enable it.
+        BETA / opt-in. The REST agent lane is disabled by default and returns 404 until enabled for your account/deployment (see the 404 response below). The agent capability is generally available via the MCP `ghostcrawl_agent` tool; this REST surface is still stabilising. Contact support to enable it.
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -66,7 +69,7 @@ class AgentRequestBuilder(BaseRequestBuilder):
             raise TypeError("body cannot be null.")
         request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
-        request_info.headers.try_add("Accept", "application/json, application/problem+json")
+        request_info.headers.try_add("Accept", "application/json")
         request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
         return request_info
     

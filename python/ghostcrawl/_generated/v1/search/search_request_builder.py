@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.search_request import SearchRequest
     from .jobs.jobs_request_builder import JobsRequestBuilder
+    from .search_post_response import SearchPostResponse
 
 class SearchRequestBuilder(BaseRequestBuilder):
     """
@@ -31,12 +32,12 @@ class SearchRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/search", path_parameters)
     
-    async def post(self,body: SearchRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,body: SearchRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SearchPostResponse]:
         """
         multi-backend search. Engine selection: ``engine`` body field or ``X-Ghostcrawl-Search-Engine`` header. Auth: tenant bearer + customer's search API key via ``X-Provider-Authorization: Bearer <key>`` (never persisted).
         param body: POST /v1/search request body.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[SearchPostResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -57,7 +58,9 @@ class SearchRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .search_post_response import SearchPostResponse
+
+        return await self.request_adapter.send_async(request_info, SearchPostResponse, error_mapping)
     
     def to_post_request_information(self,body: SearchRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

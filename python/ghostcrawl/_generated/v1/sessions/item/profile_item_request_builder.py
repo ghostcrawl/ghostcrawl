@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from .pin.pin_request_builder import PinRequestBuilder
     from .recording.recording_request_builder import RecordingRequestBuilder
     from .release.release_request_builder import ReleaseRequestBuilder
+    from .step.step_request_builder import StepRequestBuilder
     from .takeover.takeover_request_builder import TakeoverRequestBuilder
     from .takeover_release.takeover_release_request_builder import Takeover_releaseRequestBuilder
     from .takeover_token.takeover_token_request_builder import Takeover_tokenRequestBuilder
@@ -37,9 +38,27 @@ class Profile_ItemRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/sessions/{profile_%2Did}", path_parameters)
     
+    async def delete(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+        """
+        same semantics as POST …/terminate. Alias added for the documented REST close contract and parity with the self-host sidecar (DELETE /terminate /close all call close_session). The owner-check, slot release and lease teardown are identical, delegate rather than duplicate. 404 on a missing/cross-org record is kept.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: bytes
+        """
+        request_info = self.to_delete_request_information(
+            request_configuration
+        )
+        from ....models.problem_details import ProblemDetails
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "422": ProblemDetails,
+        }
+        if not self.request_adapter:
+            raise Exception("Http core is null") 
+        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+    
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
-        return the session lease record (org-owned) or 404. Reads; a missing lease OR a cross-org lease → 404). tenant_id is not echoed.
+        return the session record (org-owned) or 404. A missing record OR a cross-org record → 404). tenant_id is not echoed.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: bytes
         """
@@ -55,9 +74,20 @@ class Profile_ItemRequestBuilder(BaseRequestBuilder):
             raise Exception("Http core is null") 
         return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
     
+    def to_delete_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+        """
+        same semantics as POST …/terminate. Alias added for the documented REST close contract and parity with the self-host sidecar (DELETE /terminate /close all call close_session). The owner-check, slot release and lease teardown are identical, delegate rather than duplicate. 404 on a missing/cross-org record is kept.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: RequestInformation
+        """
+        request_info = RequestInformation(Method.DELETE, self.url_template, self.path_parameters)
+        request_info.configure(request_configuration)
+        request_info.headers.try_add("Accept", "application/json")
+        return request_info
+    
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        return the session lease record (org-owned) or 404. Reads; a missing lease OR a cross-org lease → 404). tenant_id is not echoed.
+        return the session record (org-owned) or 404. A missing record OR a cross-org record → 404). tenant_id is not echoed.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -113,6 +143,15 @@ class Profile_ItemRequestBuilder(BaseRequestBuilder):
         return ReleaseRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def step(self) -> StepRequestBuilder:
+        """
+        The step property
+        """
+        from .step.step_request_builder import StepRequestBuilder
+
+        return StepRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def takeover(self) -> TakeoverRequestBuilder:
         """
         The takeover property
@@ -147,6 +186,13 @@ class Profile_ItemRequestBuilder(BaseRequestBuilder):
         from .terminate.terminate_request_builder import TerminateRequestBuilder
 
         return TerminateRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @dataclass
+    class Profile_ItemRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):
+        """
+        Configuration for the request such as headers, query parameters, and middleware options.
+        """
+        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
     
     @dataclass
     class Profile_ItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):

@@ -15,6 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from .....models.problem_details import ProblemDetails
+    from .resume_post_response import ResumePostResponse
 
 class ResumeRequestBuilder(BaseRequestBuilder):
     """
@@ -29,11 +30,11 @@ class ResumeRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/crawl-runs/{run_id}/resume", path_parameters)
     
-    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ResumePostResponse]:
         """
         Resume a paused/failed_resumable crawl run
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[ResumePostResponse]
         """
         request_info = self.to_post_request_information(
             request_configuration
@@ -45,7 +46,9 @@ class ResumeRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .resume_post_response import ResumePostResponse
+
+        return await self.request_adapter.send_async(request_info, ResumePostResponse, error_mapping)
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

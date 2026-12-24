@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ....models.cdp_input_request import CdpInputRequest
     from ....models.problem_details import ProblemDetails
+    from .input_post_response import InputPostResponse
 
 class InputRequestBuilder(BaseRequestBuilder):
     """
@@ -30,12 +31,12 @@ class InputRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/cdp/input", path_parameters)
     
-    async def post(self,body: CdpInputRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,body: CdpInputRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[InputPostResponse]:
         """
         Drive a live interactive session. Dispatches a navigate/click/type step to the session: * navigate → {url} * click → {x, y, button} * type → {text} Returns 200 {"ok": true, "step_type":.} on success; 403 cdp_not_enabled / cdp_revoked; 404 session_not_found; 502 input_failed.
         param body: POST /v1/cdp/input body. Drives a live interactive session. ``step_type`` is one of navigate/click/type: * navigate → ``url`` * click → ``x``/``y`` (CSS px) + optional ``button`` * type → ``text``
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[InputPostResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -49,7 +50,9 @@ class InputRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .input_post_response import InputPostResponse
+
+        return await self.request_adapter.send_async(request_info, InputPostResponse, error_mapping)
     
     def to_post_request_information(self,body: CdpInputRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

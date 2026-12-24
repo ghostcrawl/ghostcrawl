@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from .....models.problem_details import ProblemDetails
     from .proxy_put_request_body import ProxyPutRequestBody
+    from .proxy_put_response import ProxyPutResponse
 
 class ProxyRequestBuilder(BaseRequestBuilder):
     """
@@ -30,12 +31,12 @@ class ProxyRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/selfhost/byo/proxy", path_parameters)
     
-    async def put(self,body: ProxyPutRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def put(self,body: ProxyPutRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ProxyPutResponse]:
         """
         **Self-host deployments only.** Validate + persist a BYO proxy JSON document, then reload the provider. Contract: ``{"proxies": [ {url, operating system,.},. ]}``. Each entry MUST carry a ``url`` and ``operating system``. Malformed → 422 invalid_proxy_json (no write). Success → write to the proxies.json target + reload via LocalProxyProvider → {reloaded, count}.
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[ProxyPutResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -49,7 +50,9 @@ class ProxyRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .proxy_put_response import ProxyPutResponse
+
+        return await self.request_adapter.send_async(request_info, ProxyPutResponse, error_mapping)
     
     def to_put_request_information(self,body: ProxyPutRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

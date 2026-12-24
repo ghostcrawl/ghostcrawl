@@ -31,7 +31,7 @@ class ReleaseRequestBuilder(BaseRequestBuilder):
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
-        unpin the session and free the slot. Reads session, verifies org ownership, then writes back `pinned=False` + `released_at=<epoch>`.
+        unpin the session and free the slot. Verifies org ownership, then marks the session unpinned (`pinned=False` + `released_at=<epoch>`). The session record is not deleted, its lifetime is managed automatically; we only unpin.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: bytes
         """
@@ -49,7 +49,7 @@ class ReleaseRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        unpin the session and free the slot. Reads session, verifies org ownership, then writes back `pinned=False` + `released_at=<epoch>`.
+        unpin the session and free the slot. Verifies org ownership, then marks the session unpinned (`pinned=False` + `released_at=<epoch>`). The session record is not deleted, its lifetime is managed automatically; we only unpin.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

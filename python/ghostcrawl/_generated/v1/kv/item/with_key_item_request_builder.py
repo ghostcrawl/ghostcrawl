@@ -15,7 +15,10 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ....models.problem_details import ProblemDetails
+    from .with_key_delete_response import WithKeyDeleteResponse
+    from .with_key_get_response import WithKeyGetResponse
     from .with_key_put_request_body import WithKeyPutRequestBody
+    from .with_key_put_response import WithKeyPutResponse
 
 class WithKeyItemRequestBuilder(BaseRequestBuilder):
     """
@@ -30,11 +33,11 @@ class WithKeyItemRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/kv/{key}", path_parameters)
     
-    async def delete(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def delete(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WithKeyDeleteResponse]:
         """
         remove a KV entry. Returns {deleted: true}. 404 on miss).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[WithKeyDeleteResponse]
         """
         request_info = self.to_delete_request_information(
             request_configuration
@@ -46,13 +49,15 @@ class WithKeyItemRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .with_key_delete_response import WithKeyDeleteResponse
+
+        return await self.request_adapter.send_async(request_info, WithKeyDeleteResponse, error_mapping)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WithKeyGetResponse]:
         """
         read a KV entry. Returns {key, value, value_type}. For blobs, returns bytes with application/octet-stream content-type. 404 on miss).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[WithKeyGetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -64,14 +69,16 @@ class WithKeyItemRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .with_key_get_response import WithKeyGetResponse
+
+        return await self.request_adapter.send_async(request_info, WithKeyGetResponse, error_mapping)
     
-    async def put(self,body: WithKeyPutRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def put(self,body: WithKeyPutRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WithKeyPutResponse]:
         """
         write or overwrite a KV entry. Body: {"value": <any>, "type": "json"|"text"|"blob", "ttl_at"?: <iso8601>} Returns {key, value_type, size}. 413 on oversize.
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[WithKeyPutResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -85,7 +92,9 @@ class WithKeyItemRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .with_key_put_response import WithKeyPutResponse
+
+        return await self.request_adapter.send_async(request_info, WithKeyPutResponse, error_mapping)
     
     def to_delete_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

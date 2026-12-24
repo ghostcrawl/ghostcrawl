@@ -23,7 +23,12 @@ import {
     ParseNodeFactoryRegistry,
     SerializationWriterFactoryRegistry,
 } from "@microsoft/kiota-abstractions";
-import { FetchRequestAdapter } from "@microsoft/kiota-http-fetchlibrary";
+import {
+    FetchRequestAdapter,
+    HttpClient,
+    MiddlewareFactory,
+} from "@microsoft/kiota-http-fetchlibrary";
+import { IdempotencyTimeoutMiddleware, stampIdempotencyKey } from "./transport.js";
 import { JsonParseNodeFactory, JsonSerializationWriterFactory } from "@microsoft/kiota-serialization-json";
 import { TextParseNodeFactory, TextSerializationWriterFactory } from "@microsoft/kiota-serialization-text";
 import { FormParseNodeFactory, FormSerializationWriterFactory } from "@microsoft/kiota-serialization-form";
@@ -335,6 +340,13 @@ function unwrapKiota(val: unknown): unknown {
     if (Array.isArray(val)) return val.map(unwrapKiota);
     const obj = val as Record<string, unknown>;
     const keys = Object.keys(obj);
+    // Kiota composed anyOf[string,null] deserialization: getObjectValue() on a
+    // JSON string yields a char-indexed additionalData object ({0:"c",1:"o",...})
+    // instead of null, so the generated `?? getStringValue()` never fires.
+    // Reassemble the string (Wave9 X4c Node regen).
+    if (keys.length > 0 && keys.every((k, i) => k === String(i) && typeof obj[k] === "string" && (obj[k] as string).length === 1)) {
+        return keys.map((k) => obj[k] as string).join("");
+    }
     // Kiota value-holder: exactly { value, getValue } or { value, getValue, ... } with getValue fn
     if (keys.includes("value") && keys.includes("getValue") && typeof obj["getValue"] === "function") {
         return unwrapKiota(obj["value"]);
@@ -496,14 +508,24 @@ class BodyCapturingFetchRequestAdapter extends FetchRequestAdapter {
     }
 }
 
-function buildV1Core(token: string, baseUrl: string): V1Builder {
+function buildV1Core(token: string, baseUrl: string, timeoutMs: number): V1Builder {
     const authProvider = new BaseBearerTokenAuthenticationProvider(
         new StaticTokenProvider(token),
     );
     // Pass pre-configured registries directly — FetchRequestAdapter creates its own
     // fresh instances by default and there is no global singleton in this version.
     const { parseRegistry, writeRegistry } = buildSerializationRegistries();
-    const adapter: RequestAdapter = new BodyCapturingFetchRequestAdapter(authProvider, parseRegistry, writeRegistry);
+    // Idempotency + timeout middleware FIRST, ahead of Kiota's RetryHandler,
+    // so one Idempotency-Key covers every retry of a logical POST and
+    // timeoutMs bounds the Kiota core path (not just raw-fetch hatches).
+    const httpClient = new HttpClient(
+        undefined,
+        new IdempotencyTimeoutMiddleware(timeoutMs),
+        ...MiddlewareFactory.getDefaultMiddlewares(),
+    );
+    const adapter: RequestAdapter = new BodyCapturingFetchRequestAdapter(
+        authProvider, parseRegistry, writeRegistry, httpClient,
+    );
     adapter.baseUrl = baseUrl;
 
     // V1RequestBuilderNavigationMetadata is statically imported from _generated/v1/index.js.
@@ -541,8 +563,20 @@ export interface ScrapeResult {
     url?: string;
     format?: string;
     warnings?: unknown[];
+    /** Billing receipt (credits_charged, request_class, balance_remaining, ...). */
+    billing?: { credits_charged?: number; [k: string]: unknown };
     /** Any extra/unknown server field remains index-accessible. */
     [k: string]: unknown;
+}
+
+/**
+ * Credits charged for a scrape, from its billing receipt
+ * (`undefined` when the response carried no receipt). Mirrors the
+ * other SDK facades' receipt accessor.
+ */
+export function creditsCharged(result: ScrapeResult): number | undefined {
+    const value = result.billing?.credits_charged;
+    return typeof value === "number" ? value : undefined;
 }
 
 /** Result of `search`. */
@@ -984,7 +1018,10 @@ export class CdpClient {
  * scroll, upload, wait).
  */
 export class PageClient {
-    constructor(private readonly _v1: V1Builder) {}
+    constructor(
+        private readonly _v1: V1Builder,
+        private readonly _request?: (method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH", path: string, body?: unknown) => Promise<unknown>,
+    ) {}
 
     /** Read cookies from the live page — GET /v1/page/cookies. */
     async getCookies(options: { profileId?: string; domain?: string; name?: string } = {}): Promise<Record<string, unknown>> {
@@ -1029,6 +1066,18 @@ export class PageClient {
         // stays `expression` for ergonomics but the wire body must send `script`.
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
         return callKiota(this._v1.page.eval.post(makeBody({ script: expression, ...fields })));
+    }
+
+    /**
+     * Network events for a live session — POST /v1/page/network.
+     * Session must have been created with record_network=true; otherwise
+     * the API returns a typed 409, never a fabricated empty list.
+     * No generated builder exists for this route yet, so this posts
+     * through the shared request adapter (same auth/transport).
+     */
+    async network(fields: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+        if (!this._request) throw new Error("page.network requires the parent client transport");
+        return (await this._request("POST", "/v1/page/network", fields)) as Record<string, unknown>;
     }
 
     /** Capture the live page's network HAR log — POST /v1/page/har. */
@@ -1547,9 +1596,10 @@ export interface GhostCrawlClientOptions {
     /** Override the API base URL. Defaults to https://api.ghostcrawl.io. */
     baseUrl?: string;
     /**
-     * Per-request timeout (milliseconds) for the raw-HTTP escape-hatch paths
-     * (pdf/screenshot/content/search-wait/request). Defaults to 60000. A stalled
-     * server aborts with a `GhostCrawlTimeoutError` instead of hanging the call.
+     * Per-request timeout (milliseconds) for ALL paths: Kiota-modeled calls
+     * (via transport middleware wrapping the retry chain) and the raw-HTTP
+     * escape hatches (pdf/screenshot/content/search-wait/request).
+     * Defaults to 60000. A stalled server aborts instead of hanging the call.
      */
     timeoutMs?: number;
 }
@@ -1611,7 +1661,7 @@ export class GhostCrawlClient {
         this._token = token;
         this._baseUrl = baseUrl;
         this._timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
-        this._v1 = buildV1Core(token, baseUrl);
+        this._v1 = buildV1Core(token, baseUrl, this._timeoutMs);
     }
 
     // Sub-client getters
@@ -1657,7 +1707,10 @@ export class GhostCrawlClient {
     }
     /** High-level page primitives for a live session — /v1/page (first-class). */
     get page(): PageClient {
-        return (this._page ??= new PageClient(this._v1));
+        return (this._page ??= new PageClient(
+            this._v1,
+            (method, path, body) => this.request(method, path, body),
+        ));
     }
     /** Manage captured file downloads — /v1/downloads. */
     get downloads(): DownloadsClient {
@@ -1694,6 +1747,31 @@ export class GhostCrawlClient {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
         const result = await callKiota(this._v1.scrape.post(makeBody(fields)));
         return normalizeScrapeContent(result) as ScrapeResult;
+    }
+
+
+    /**
+     * Estimate the credit cost of a verb before running it (POST /v1/credits/estimate).
+     * Mirrors the other SDK facades' estimateCredits (Wave9 X4c: Node was the
+     * only facade missing it, blocked on the Kiota TS regen).
+     */
+    async estimateCredits(options: {
+        verb: string;
+        urlCount?: number;
+        requestClass?: string;
+        byteCap?: number;
+        routingMode?: string;
+        [key: string]: unknown;
+    }): Promise<Record<string, unknown>> {
+        const { verb, urlCount, requestClass, byteCap, routingMode, ...rest } = options;
+        if (!verb) throw new Error("ghostcrawl: estimateCredits verb is required");
+        const fields: Record<string, unknown> = { verb, ...rest };
+        if (urlCount !== undefined) fields.url_count = urlCount;
+        if (requestClass !== undefined) fields.request_class = requestClass;
+        if (byteCap !== undefined) fields.byte_cap = byteCap;
+        if (routingMode !== undefined) fields.routing_mode = routingMode;
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+        return (await callKiota(this._v1.credits.estimate.post(makeBody(fields)))) as Record<string, unknown>;
     }
 
     /**
@@ -1786,10 +1864,26 @@ export class GhostCrawlClient {
     async extract(options: {
         url: string;
         schema: Record<string, unknown>;
+        /** Truth/1 opt-in: "compact"|"full" adds the per-field provenance
+         * envelope under `truth`; omitted is the legacy response. */
+        truthEnvelope?: "compact" | "full";
         [key: string]: unknown;
     }): Promise<Record<string, unknown>> {
+        const { truthEnvelope, ...rest } = options;
+        if (truthEnvelope !== undefined
+            && truthEnvelope !== "compact" && truthEnvelope !== "full") {
+            throw new Error('truthEnvelope must be "compact", "full" or undefined');
+        }
+        const fields: Record<string, unknown> = { ...rest };
+        if (truthEnvelope !== undefined) {
+            const existing = fields.truth_envelope;
+            if (existing !== undefined && existing !== truthEnvelope) {
+                throw new Error("truthEnvelope conflicts with truth_envelope");
+            }
+            fields.truth_envelope = truthEnvelope;
+        }
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
-        return callKiota(this._v1.extract.post(makeBody(options as Record<string, unknown>)));
+        return callKiota(this._v1.extract.post(makeBody(fields)));
     }
 
     /**
@@ -2056,6 +2150,7 @@ export class GhostCrawlClient {
             "User-Agent": uaString(),
         };
         const init: RequestInit = { method, headers };
+        stampIdempotencyKey(init); // POSTs: one key per logical request
         if (body !== undefined) {
             headers["Content-Type"] = "application/json";
             init.body = JSON.stringify(body);

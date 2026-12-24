@@ -36,6 +36,7 @@ import collections.abc
 import json
 import os
 import time
+import uuid
 import typing
 
 import httpx
@@ -248,6 +249,26 @@ class GhostCrawlTimeoutError(GhostCrawlConnectionError):
     A specialization of :class:`GhostCrawlConnectionError` (catch the parent to
     handle any transport failure; catch this to single out timeouts).
     """
+
+
+
+# ---------------------------------------------------------------------------
+# Idempotency-Key: one UUID per logical POST, stable across transport retries
+# ---------------------------------------------------------------------------
+
+async def _idempotency_request_hook(request: httpx.Request) -> None:
+    """Stamp ``Idempotency-Key`` on POSTs that do not already carry one.
+
+    httpx event hooks run once per logical request; Kiota's RetryHandler
+    re-sends the SAME request object on 5xx/429, so the key is identical
+    across retries and the backend IdempotencyMiddleware replays the
+    original result instead of double-charging (honored routes:
+    /v1/scrape, /v1/extract, /v1/crawl, /v1/agent, /v1/search,
+    /v1/me/api-keys, /v1/sessions/create; other POSTs ignore the header).
+    A caller-supplied key always wins. GET/PUT/DELETE are untouched.
+    """
+    if request.method == "POST" and "Idempotency-Key" not in request.headers:
+        request.headers["Idempotency-Key"] = str(uuid.uuid4())
 
 
 # ---------------------------------------------------------------------------
@@ -903,29 +924,33 @@ class CrawlRunsClient:
             it finished within ``wait_timeout``; otherwise the latest
             (non-terminal) run so the caller may :meth:`wait` again.
         """
+        from ghostcrawl._generated.models.start_action import StartAction
         from ghostcrawl._generated.v1.crawl_runs.crawl_runs_post_request_body import (
             CrawlRunsPostRequestBody,
         )
 
         # The /v1/crawl-runs start action expects a ``seed_urls`` list, not a
         # single ``url`` field. Accept the convenient ``url`` argument and map
-        # it onto the seed-URL list the API contract requires.
-        body = CrawlRunsPostRequestBody()
-        body.additional_data = {
+        # it onto the seed-URL list the API contract requires. Since the
+        # Wave7 V4a Kiota regen the body is a composed wrapper: fields ride
+        # on the StartAction member, not wrapper additional_data (dropped).
+        data = {
             "seed_urls": [url],
             "max_depth": max_depth,
             "max_pages": max_pages,
             **kwargs,
         }
         if include_patterns is not None:
-            body.additional_data["include_patterns"] = include_patterns
+            data["include_patterns"] = include_patterns
         if exclude_patterns is not None:
-            body.additional_data["exclude_patterns"] = exclude_patterns
+            data["exclude_patterns"] = exclude_patterns
         if wait:
-            # Event-driven start-and-wait: the server blocks until terminal or
-            # timeout_s, then returns the run.
-            body.additional_data["wait_until"] = "completed"
-            body.additional_data["timeout_s"] = wait_timeout
+            data["wait_until"] = "completed"
+            data["timeout_s"] = wait_timeout
+        start = StartAction()
+        start.additional_data = data
+        body = CrawlRunsPostRequestBody()
+        body.start_action = start
 
         deadline = time.monotonic() + wait_timeout
         run = await _resolve_run(self._core.v1.crawl_runs.post(body))
@@ -1367,6 +1392,17 @@ class PageClient:
         body = HarBody()
         body.additional_data = dict(kwargs)
         return await _resolve_response(self._core.v1.page.har.post(body))
+
+    async def network(self, **kwargs: typing.Any) -> dict:
+        """Network events for a live session (POST /v1/page/network).
+
+        Session must have been created with ``record_network=true``;
+        otherwise the API returns a typed 409, never a fabricated
+        empty list. No generated builder exists for this route yet, so
+        this posts through the shared adapter (same auth/transport).
+        """
+        return await _post_json_via_adapter(
+            self._core, "/v1/page/network", dict(kwargs))
 
     async def scroll(self, **kwargs: typing.Any) -> dict:
         """Scroll the live page (POST /v1/page/scroll)."""
@@ -1905,6 +1941,11 @@ class GhostCrawlClient:
     base_url : str, optional
         Override the API base URL. Defaults to ``https://api.ghostcrawl.io``.
         Also reads ``GHOSTCRAWL_BASE_URL`` from the environment.
+    timeout : float, optional
+        Per-request timeout in seconds for the Kiota transport (connect is
+        capped at 30s or ``timeout``, whichever is smaller). ``None`` keeps
+        the transport default (100s). A timeout raises
+        :class:`GhostCrawlTimeoutError`.
 
     Examples
     --------
@@ -1933,6 +1974,7 @@ class GhostCrawlClient:
         base_url: str | None = None,
         provider_config: dict | None = None,
         max_retries: int | None = None,
+        timeout: float | None = None,
     ) -> None:
         # ``api_key`` is the historical kwarg name (the pre-Kiota ``GhostCrawl``
         # client). Accept it as an alias for ``token`` so existing user code and
@@ -1981,15 +2023,30 @@ class GhostCrawlClient:
         # RetryHandler middleware configured to that budget so retryable failures
         # (5xx / 429, honouring Retry-After) are retried up to ``max_retries``
         # times. Otherwise the adapter installs Kiota's default middleware.
-        http_client = None
-        if max_retries is not None:
-            http_client = KiotaClientFactory.create_with_default_middleware(
-                options={
+        if timeout is not None and timeout <= 0:
+            raise ValueError("timeout must be a positive number of seconds")
+        self.timeout: float | None = timeout
+        # Always build the httpx client ourselves so (a) the Idempotency-Key
+        # hook is installed on every POST and (b) ``timeout`` reaches the
+        # Kiota core transport, not just raw-httpx escape hatches.
+        _timeout_s = timeout if timeout is not None else 100.0
+        base_http = httpx.AsyncClient(
+            timeout=httpx.Timeout(_timeout_s, connect=min(30.0, _timeout_s)),
+            http2=True,
+            event_hooks={"request": [_idempotency_request_hook]},
+        )
+        http_client = KiotaClientFactory.create_with_default_middleware(
+            client=base_http,
+            options=(
+                {
                     RetryHandlerOption().get_key(): RetryHandlerOption(
                         max_retries=max(0, max_retries)
                     )
                 }
-            )
+                if max_retries is not None
+                else None
+            ),
+        )
         # Body-capturing adapter so the problem+json `detail` survives onto the
         # raised error for statuses the generated builders don't error-map
         # (401/402/429) — see _BodyCapturingHttpxRequestAdapter.
@@ -2151,6 +2208,11 @@ class GhostCrawlClient:
         browser_behavior : bool
             Opt into browser-like interaction timing/motion for this request.
             Default ``False``.
+        max_credits : int, optional (via ``**kwargs``)
+            Caller credit ceiling for this request, forwarded verbatim.
+            When the backend estimator is live it refuses before billable
+            work rather than charging above this ceiling; the response
+            carries ``credits_charged``. See contract/credits.overlay.json.
 
         Returns
         -------
@@ -2449,11 +2511,49 @@ class GhostCrawlClient:
             if owned:
                 await http.aclose()
 
+    async def estimate_credits(
+        self,
+        verb: str,
+        *,
+        url_count: int | None = None,
+        request_class: str | None = None,
+        byte_cap: int | None = None,
+        routing_mode: str | None = None,
+        **kwargs: typing.Any,
+    ) -> dict:
+        """Price a billable request before running it.
+
+        Delegates to ``POST /v1/credits/estimate`` via the generated
+        ``CreditsEstimate`` builder. Returns the estimator envelope
+        (``min_credits``, ``max_credits``, ``estimated_credits``,
+        ``request_class``, ``tier``, ...). Mirrors the other SDK
+        facades' ``estimateCredits``.
+        """
+        if not verb:
+            raise ValueError("ghostcrawl: estimate_credits verb is required")
+        from ghostcrawl._generated.models.credit_estimate_request import (
+            CreditEstimateRequest,
+        )
+
+        body = CreditEstimateRequest()
+        fields: dict[str, typing.Any] = {"verb": verb, **kwargs}
+        if url_count is not None:
+            fields["url_count"] = url_count
+        if request_class is not None:
+            fields["request_class"] = request_class
+        if byte_cap is not None:
+            fields["byte_cap"] = byte_cap
+        if routing_mode is not None:
+            fields["routing_mode"] = routing_mode
+        body.additional_data = fields
+        return await _resolve_response(self._core.v1.credits.estimate.post(body))
+
     async def extract(
         self,
         url: str,
         *,
         schema: dict,
+        truth_envelope: str | None = None,
         **kwargs: typing.Any,
     ) -> dict:
         """Extract structured data from a URL using a JSON Schema.
@@ -2475,6 +2575,17 @@ class GhostCrawlClient:
         from ghostcrawl._generated.models.extract_request import ExtractRequest
         from ghostcrawl._generated.models.extract_request_url import ExtractRequest_url
 
+        # Truth/1 opt-in: "compact"|"full" adds the per-field provenance
+        # envelope under ``truth``; None is the legacy response.
+        if truth_envelope is not None and truth_envelope not in ("compact", "full"):
+            raise ValueError(
+                'truth_envelope must be "compact", "full" or None')
+        if truth_envelope is not None:
+            existing = kwargs.get("truth_envelope")
+            if existing is not None and existing != truth_envelope:
+                raise ValueError(
+                    "truth_envelope conflicts with kwargs truth_envelope")
+            kwargs["truth_envelope"] = truth_envelope
         body = ExtractRequest()
         url_wrapper = ExtractRequest_url()
         url_wrapper.string = url
@@ -2912,4 +3023,5 @@ class GhostCrawlClient:
             base_url=self.base_url,
             provider_config=self._provider_config,
             max_retries=n,
+            timeout=self.timeout,
         )

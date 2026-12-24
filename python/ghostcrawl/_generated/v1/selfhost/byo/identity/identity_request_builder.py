@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from .....models.problem_details import ProblemDetails
     from .identity_put_request_body import IdentityPutRequestBody
+    from .identity_put_response import IdentityPutResponse
 
 class IdentityRequestBuilder(BaseRequestBuilder):
     """
@@ -30,12 +31,12 @@ class IdentityRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/selfhost/byo/identity", path_parameters)
     
-    async def put(self,body: IdentityPutRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def put(self,body: IdentityPutRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[IdentityPutResponse]:
         """
         **Self-host deployments only.** Validate + persist a BYO identity JSON, then reload the provider. Contract: the JSON MUST contain all of byo_identity._REQUIRED_KEYS (8 keys). Missing any → 422 invalid_identity_json (no write). Success → write to ``<identities_dir>/<name>.json`` (name from an optional ``name`` field, else a single ``byo`` slot) + reload via LocalIdentityProvider → {reloaded}.
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[IdentityPutResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -49,7 +50,9 @@ class IdentityRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .identity_put_response import IdentityPutResponse
+
+        return await self.request_adapter.send_async(request_info, IdentityPutResponse, error_mapping)
     
     def to_put_request_information(self,body: IdentityPutRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

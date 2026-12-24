@@ -15,6 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from .....models.problem_details import ProblemDetails
+    from .takeover_release_post_response import Takeover_releasePostResponse
 
 class Takeover_releaseRequestBuilder(BaseRequestBuilder):
     """
@@ -29,11 +30,11 @@ class Takeover_releaseRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/sessions/{profile_%2Did}/takeover_release", path_parameters)
     
-    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[Takeover_releasePostResponse]:
         """
         Release takeover control of the session. Requires a paid plan. Returns 200 ``{"released": true}`` on success.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[Takeover_releasePostResponse]
         """
         request_info = self.to_post_request_information(
             request_configuration
@@ -45,7 +46,9 @@ class Takeover_releaseRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .takeover_release_post_response import Takeover_releasePostResponse
+
+        return await self.request_adapter.send_async(request_info, Takeover_releasePostResponse, error_mapping)
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

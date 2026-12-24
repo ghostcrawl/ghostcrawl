@@ -125,6 +125,8 @@ class ScrapeResult(_MappingResult):
         "url",
         "format",
         "warnings",
+        "billing",
+        "request_id",
     )
 
     def __init__(
@@ -132,6 +134,18 @@ class ScrapeResult(_MappingResult):
     ) -> None:
         super().__init__(data)
         _surface_content(self._data)
+
+    @property
+    def credits_charged(self) -> float | None:
+        """Credits charged for this request, from the billing receipt
+        (``None`` when the response carried no receipt). Mirrors the
+        other SDK facades' receipt accessor."""
+        receipt = self._data.get("billing")
+        if isinstance(receipt, typing.Mapping):
+            value = receipt.get("credits_charged")
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                return float(value)
+        return None
 
 
 class SearchResult(_MappingResult):

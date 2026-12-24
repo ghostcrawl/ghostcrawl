@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from .scrape_request_identity import ScrapeRequest_identity
     from .scrape_request_identity_country import ScrapeRequest_identity_country
     from .scrape_request_language import ScrapeRequest_language
+    from .scrape_request_max_credits import ScrapeRequest_max_credits
     from .scrape_request_profile import ScrapeRequest_profile
     from .scrape_request_proxy import ScrapeRequest_proxy
     from .scrape_request_routing_mode import ScrapeRequest_routing_mode
@@ -50,19 +51,23 @@ class ScrapeRequest(AdditionalDataHolder, Parsable):
     format: Optional[ScrapeRequest_format] = ScrapeRequest_format("html")
     # When screenshot=true, capture the FULL document height instead of just the visible viewport. Ignored when screenshot_selector is set.
     full_page: Optional[bool] = False
-    # Override geo-coherence: use `identity_country`'s geo (timezone + geolocation) REGARDLESS of the exit IP's country. Requires a pinned `identity_country` (and the geo_select tier). Off by default, the default is IP-coherent geo (the browser identity follows the exit). Forcing may create an IP<->timezone mismatch that some sites cross-check; opt-in at your own risk.
+    # Advanced geo override for entitled accounts. When enabled, uses the pinned `identity_country` timezone and location even if it differs from the exit IP. Ignored when your account is not entitled. Default off, geo follows the exit; use `identity_country` for standard country pinning on plans that include it.
     geo_force: Optional[bool] = False
     # When format=markdown, include deduplicated citation list {url, anchor_text} from the scraped page.
     include_citations: Optional[bool] = True
+    # When true, capture the PDF and OMIT the heavy text payload (html/markdown) from the result, the response carries only the PDF + metadata. Implies pdf capture.
+    pdf_only: Optional[bool] = False
     from .scrape_request_routing_mode import ScrapeRequest_routing_mode
 
     # Routing mode. auto (default) = we pick the cheapest network that succeeds and automatically escalate on a block. standard = normal targets only. premium = always use our premium network. Most callers should leave this at auto.
     routing_mode: Optional[ScrapeRequest_routing_mode] = ScrapeRequest_routing_mode("auto")
     # When true, a screenshot is captured during the fetch and returned as a base64-encoded PNG in result['screenshot']. Off by default.
     screenshot: Optional[bool] = False
+    # When true, capture the screenshot and OMIT the heavy text payload (html/markdown) from the result. Implies screenshot capture.
+    screenshot_only: Optional[bool] = False
     # When true, returns text/event-stream with one SSE event per chunk. Per-tenant concurrency is capped (default 5). Final 'done' event carries estimated_llm_input_tokens.
     stream: Optional[bool] = False
-    # BYO behavior: a list of trusted-input actions replayed on the loaded page instead of the built-in browser session. Each item is {"kind":"move","x":int,"y":int} | {"kind":"wheel","x":int,"y":int,"dy":int} | {"kind":"dwell","ms":int}. Sanitized + bounded server-side (max 256 actions). Available on every tier.
+    # Custom page actions replayed on the loaded page instead of the built-in browser session. Each item is {"kind":"move","x":int,"y":int} | {"kind":"wheel","x":int,"y":int,"dy":int} | {"kind":"dwell","ms":int}. Sanitized + bounded server-side (max 256 actions). Available on every plan.
     behavior_actions: Optional[ScrapeRequest_behavior_actions] = None
     # Previously-persisted identity_id from POST /v1/identity (persist=true).
     identity: Optional[ScrapeRequest_identity] = None
@@ -70,13 +75,15 @@ class ScrapeRequest(AdditionalDataHolder, Parsable):
     identity_country: Optional[ScrapeRequest_identity_country] = None
     # Optional browser language tag (e.g. 'en-US','es-ES','de-DE'). Sets the identity's locale and language headers coherently, independent of the exit country. When omitted, the identity's default locale is used. Available on every tier.
     language: Optional[ScrapeRequest_language] = None
-    # Named persistent profile (multi-accounting). Resolves to a durable identity_id (→ the same browser identity every time) + optional saved storage_state (→ cookies/localStorage) for the calling org. Reuses the exact identity+cookies on every request, with no 30-minute sticky-session expiry. 404 if the named profile does not exist for the org.
+    # Optional authorized credit cap for this request. If the charge would exceed it, the request is refused with 402 max_credits_exceeded and 0 credits are charged (never a partial debit). Estimate first via POST /v1/credits/estimate.
+    max_credits: Optional[ScrapeRequest_max_credits] = None
+    # Named persistent profile (multi-accounting). Resolves to a durable identity_id (→ the same browser identity every time) + optional saved storage_state (→ cookies/localStorage) for the calling org. Reuses the exact identity+cookies on every request, with no short same-session token expiry. 404 if the named profile does not exist for the org.
     profile: Optional[ScrapeRequest_profile] = None
-    # Bring-your-own proxy URL. Schemes: socks5, socks5h, http, https. Any credentials in the URL are redacted from logs. Example: socks5://user:pass@host:1080.
+    # Your own proxy URL. Schemes: socks5, socks5h, http, https. Any credentials in the URL are redacted from logs. Example: socks5://host:1080. Include credentials in the URL when your provider requires them.
     proxy: Optional[ScrapeRequest_proxy] = None
     # When screenshot=true, clip the capture to the first DOM element matching this CSS selector (element screenshot). Takes precedence over full_page.
     screenshot_selector: Optional[ScrapeRequest_screenshot_selector] = None
-    # Sticky-session token (paid tiers). Requests sharing a token reuse the same identity → same exit + cookies (returning-visitor coherence). Bounded TTL; opaque [A-Za-z0-9._-], max 128 chars.
+    # Same-session token (paid plans). Requests that share a token reuse the same browser identity, network exit, and cookies on return visits. Bounded TTL; opaque [A-Za-z0-9._-], max 128 chars.
     session: Optional[ScrapeRequest_session] = None
     # Optional per-request timeout in milliseconds. Clamped server-side to ≤120000 ms (120s); values outside [0, 120000] are rejected (422).
     timeout_ms: Optional[ScrapeRequest_timeout_ms] = None
@@ -109,6 +116,7 @@ class ScrapeRequest(AdditionalDataHolder, Parsable):
         from .scrape_request_identity import ScrapeRequest_identity
         from .scrape_request_identity_country import ScrapeRequest_identity_country
         from .scrape_request_language import ScrapeRequest_language
+        from .scrape_request_max_credits import ScrapeRequest_max_credits
         from .scrape_request_profile import ScrapeRequest_profile
         from .scrape_request_proxy import ScrapeRequest_proxy
         from .scrape_request_routing_mode import ScrapeRequest_routing_mode
@@ -126,6 +134,7 @@ class ScrapeRequest(AdditionalDataHolder, Parsable):
         from .scrape_request_identity import ScrapeRequest_identity
         from .scrape_request_identity_country import ScrapeRequest_identity_country
         from .scrape_request_language import ScrapeRequest_language
+        from .scrape_request_max_credits import ScrapeRequest_max_credits
         from .scrape_request_profile import ScrapeRequest_profile
         from .scrape_request_proxy import ScrapeRequest_proxy
         from .scrape_request_routing_mode import ScrapeRequest_routing_mode
@@ -148,10 +157,13 @@ class ScrapeRequest(AdditionalDataHolder, Parsable):
             "identity_country": lambda n : setattr(self, 'identity_country', n.get_object_value(ScrapeRequest_identity_country)),
             "include_citations": lambda n : setattr(self, 'include_citations', n.get_bool_value()),
             "language": lambda n : setattr(self, 'language', n.get_object_value(ScrapeRequest_language)),
+            "max_credits": lambda n : setattr(self, 'max_credits', n.get_object_value(ScrapeRequest_max_credits)),
+            "pdf_only": lambda n : setattr(self, 'pdf_only', n.get_bool_value()),
             "profile": lambda n : setattr(self, 'profile', n.get_object_value(ScrapeRequest_profile)),
             "proxy": lambda n : setattr(self, 'proxy', n.get_object_value(ScrapeRequest_proxy)),
             "routing_mode": lambda n : setattr(self, 'routing_mode', n.get_enum_value(ScrapeRequest_routing_mode)),
             "screenshot": lambda n : setattr(self, 'screenshot', n.get_bool_value()),
+            "screenshot_only": lambda n : setattr(self, 'screenshot_only', n.get_bool_value()),
             "screenshot_selector": lambda n : setattr(self, 'screenshot_selector', n.get_object_value(ScrapeRequest_screenshot_selector)),
             "session": lambda n : setattr(self, 'session', n.get_object_value(ScrapeRequest_session)),
             "stream": lambda n : setattr(self, 'stream', n.get_bool_value()),
@@ -181,10 +193,13 @@ class ScrapeRequest(AdditionalDataHolder, Parsable):
         writer.write_object_value("identity_country", self.identity_country)
         writer.write_bool_value("include_citations", self.include_citations)
         writer.write_object_value("language", self.language)
+        writer.write_object_value("max_credits", self.max_credits)
+        writer.write_bool_value("pdf_only", self.pdf_only)
         writer.write_object_value("profile", self.profile)
         writer.write_object_value("proxy", self.proxy)
         writer.write_enum_value("routing_mode", self.routing_mode)
         writer.write_bool_value("screenshot", self.screenshot)
+        writer.write_bool_value("screenshot_only", self.screenshot_only)
         writer.write_object_value("screenshot_selector", self.screenshot_selector)
         writer.write_object_value("session", self.session)
         writer.write_bool_value("stream", self.stream)

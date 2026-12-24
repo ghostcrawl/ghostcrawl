@@ -5,6 +5,20 @@ All notable changes to the GhostCrawl Node client are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and this
 project follows semantic versioning.
 
+## [2.4.3] - candidate (in source, not yet published)
+
+- Source version pinned to 2.4.3 with the product cut. This is the
+  operator-directed patch sequence (2.4.2 -> 2.4.3 -> 2.4.4); the
+  additive surface since 2.4.2 would normally argue for a minor bump
+  under the facade rule, so the patch number is a recorded operator
+  override, not a claim that the change is patch-sized.
+- Additive API surface since 2.4.2: `POST /v1/credits/estimate`,
+  `GET /v1/jobs/{job_id}`, `POST /v1/jobs/{job_id}/cancel`,
+  `POST /v1/page/network` (spec copy refreshed, version-stamped 2.4.3).
+- Install pins stay at the published 2.4.2 until 2.4.3 publishes.
+- 2.4.2 (2026-12-13) was published to the registries; entry backfilled
+  here in summary only.
+
 ## [2.3.7] - 2026-11-16
 
 ### Added

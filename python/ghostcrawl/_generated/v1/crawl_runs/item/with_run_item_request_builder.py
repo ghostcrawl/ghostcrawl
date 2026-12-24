@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ....models.problem_details import ProblemDetails
     from .cancel.cancel_request_builder import CancelRequestBuilder
     from .resume.resume_request_builder import ResumeRequestBuilder
+    from .with_run_get_response import WithRun_GetResponse
 
 class WithRun_ItemRequestBuilder(BaseRequestBuilder):
     """
@@ -31,11 +32,11 @@ class WithRun_ItemRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/crawl-runs/{run_id}{?timeout_s*,wait*}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[WithRun_ItemRequestBuilderGetQueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[WithRun_ItemRequestBuilderGetQueryParameters]] = None) -> Optional[WithRun_GetResponse]:
         """
         status, plus OPT-IN long-poll. Default (``wait`` absent/false): instant status snapshot, behavior unchanged. ``?wait=true&timeout_s=N``: BLOCKS (event-driven, the same completion signal start-and-wait uses) until the run reaches a terminal state (completed|cancelled|failed|failed_resumable) or ``timeout_s`` elapses, THEN returns the run record (results included when completed). A timeout returns the CURRENT non-terminal run as HTTP 200, a long-poll, NOT an error. ``timeout_s`` defaults to 300 and is capped at a server-configured maximum (default 600).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[WithRun_GetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -54,7 +55,9 @@ class WithRun_ItemRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .with_run_get_response import WithRun_GetResponse
+
+        return await self.request_adapter.send_async(request_info, WithRun_GetResponse, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[WithRun_ItemRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """

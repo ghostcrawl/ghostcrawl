@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .content_request_identity import ContentRequest_identity
     from .content_request_identity_country import ContentRequest_identity_country
     from .content_request_language import ContentRequest_language
+    from .content_request_max_credits import ContentRequest_max_credits
     from .content_request_profile import ContentRequest_profile
     from .content_request_proxy import ContentRequest_proxy
 
@@ -29,7 +30,7 @@ class ContentRequest(AdditionalDataHolder, Parsable):
 
     # Content format: rendered post-JS 'html' (default) or 'markdown'.
     format: Optional[ContentRequest_format] = ContentRequest_format("html")
-    # Bypass geo-coherence: claim identity_country's geo (timezone + geolocation) REGARDLESS of the exit IP. Requires a pinned identity_country + geo_select tier. Default off (geo follows the exit; forcing may create an IP<->timezone mismatch).
+    # Advanced geo override for entitled accounts. When enabled, uses the pinned `identity_country` timezone and location even if it differs from the exit IP. Ignored when your account is not entitled. Default off, geo follows the exit; use `identity_country` for standard country pinning on plans that include it.
     geo_force: Optional[bool] = False
     # Re-use a persisted identity.
     identity: Optional[ContentRequest_identity] = None
@@ -37,6 +38,8 @@ class ContentRequest(AdditionalDataHolder, Parsable):
     identity_country: Optional[ContentRequest_identity_country] = None
     # Browser language tag override (e.g. 'en-US').
     language: Optional[ContentRequest_language] = None
+    # Optional authorized credit cap for this request. If the charge would exceed it, the request is refused with 402 max_credits_exceeded and 0 credits are charged (never a partial debit). Estimate first via POST /v1/credits/estimate.
+    max_credits: Optional[ContentRequest_max_credits] = None
     # Named persistent profile.
     profile: Optional[ContentRequest_profile] = None
     # Override proxy URL for this request.
@@ -65,6 +68,7 @@ class ContentRequest(AdditionalDataHolder, Parsable):
         from .content_request_identity import ContentRequest_identity
         from .content_request_identity_country import ContentRequest_identity_country
         from .content_request_language import ContentRequest_language
+        from .content_request_max_credits import ContentRequest_max_credits
         from .content_request_profile import ContentRequest_profile
         from .content_request_proxy import ContentRequest_proxy
 
@@ -73,6 +77,7 @@ class ContentRequest(AdditionalDataHolder, Parsable):
         from .content_request_identity import ContentRequest_identity
         from .content_request_identity_country import ContentRequest_identity_country
         from .content_request_language import ContentRequest_language
+        from .content_request_max_credits import ContentRequest_max_credits
         from .content_request_profile import ContentRequest_profile
         from .content_request_proxy import ContentRequest_proxy
 
@@ -83,6 +88,7 @@ class ContentRequest(AdditionalDataHolder, Parsable):
             "identity": lambda n : setattr(self, 'identity', n.get_object_value(ContentRequest_identity)),
             "identity_country": lambda n : setattr(self, 'identity_country', n.get_object_value(ContentRequest_identity_country)),
             "language": lambda n : setattr(self, 'language', n.get_object_value(ContentRequest_language)),
+            "max_credits": lambda n : setattr(self, 'max_credits', n.get_object_value(ContentRequest_max_credits)),
             "profile": lambda n : setattr(self, 'profile', n.get_object_value(ContentRequest_profile)),
             "proxy": lambda n : setattr(self, 'proxy', n.get_object_value(ContentRequest_proxy)),
             "url": lambda n : setattr(self, 'url', n.get_str_value()),
@@ -103,6 +109,7 @@ class ContentRequest(AdditionalDataHolder, Parsable):
         writer.write_object_value("identity", self.identity)
         writer.write_object_value("identity_country", self.identity_country)
         writer.write_object_value("language", self.language)
+        writer.write_object_value("max_credits", self.max_credits)
         writer.write_object_value("profile", self.profile)
         writer.write_object_value("proxy", self.proxy)
         writer.write_str_value("url", self.url)

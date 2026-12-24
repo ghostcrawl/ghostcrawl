@@ -6,10 +6,13 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 @dataclass
 class TakeoverActionBody(AdditionalDataHolder, Parsable):
+    """
+    Request body for starting or ending an interactive takeover.
+    """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # 'mint' or 'release'
+    # 'mint' to start, 'release' to end
     action: Optional[str] = None
     
     @staticmethod

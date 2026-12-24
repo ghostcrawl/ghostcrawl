@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.schedule_create_request import ScheduleCreateRequest
     from .item.with_schedule_item_request_builder import WithSchedule_ItemRequestBuilder
+    from .schedules import Schedules
 
 class SchedulesRequestBuilder(BaseRequestBuilder):
     """
@@ -45,11 +46,11 @@ class SchedulesRequestBuilder(BaseRequestBuilder):
         url_tpl_params["schedule_id"] = schedule_id
         return WithSchedule_ItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[list[Schedules]]:
         """
-        list.
+        List schedules in your account. Purpose: retrieve the cron schedules you have created for recurring scrapes and crawls. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: none. Request: GET /v1/schedules. Success: 200 with a JSON list of schedule objects, each with id, target URL, cron expression, and last-run status. Errors: 401 for missing credentials and 403 if your key lacks read permission. Billing: listing is free and counts as a read request. Limits: the list is scoped to your account. Data and privacy: this read-only operation returns schedule metadata from your own account; GhostCrawl retains it for the life of your account. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[list[Schedules]]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -61,7 +62,9 @@ class SchedulesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .schedules import Schedules
+
+        return await self.request_adapter.send_collection_async(request_info, Schedules, error_mapping)
     
     async def post(self,body: ScheduleCreateRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
@@ -86,7 +89,7 @@ class SchedulesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        list.
+        List schedules in your account. Purpose: retrieve the cron schedules you have created for recurring scrapes and crawls. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: none. Request: GET /v1/schedules. Success: 200 with a JSON list of schedule objects, each with id, target URL, cron expression, and last-run status. Errors: 401 for missing credentials and 403 if your key lacks read permission. Billing: listing is free and counts as a read request. Limits: the list is scoped to your account. Data and privacy: this read-only operation returns schedule metadata from your own account; GhostCrawl retains it for the life of your account. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

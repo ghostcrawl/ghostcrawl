@@ -5,10 +5,12 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .billing_receipt import BillingReceipt
     from .scrape_page_result import ScrapePageResult
     from .scrape_result_format import ScrapeResult_format
     from .scrape_result_identity_id import ScrapeResult_identity_id
     from .scrape_result_markdown import ScrapeResult_markdown
+    from .scrape_result_request_id import ScrapeResult_request_id
     from .scrape_result_status import ScrapeResult_status
     from .scrape_result_token_estimate import ScrapeResult_token_estimate
     from .scrape_result_warnings import ScrapeResult_warnings
@@ -21,12 +23,16 @@ class ScrapeResult(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
+    # Credit receipt: credits_charged for this request.
+    billing: Optional[BillingReceipt] = None
     # Output format when a non-default format was requested.
     format: Optional[ScrapeResult_format] = None
     # Generated identity id (single-identity path).
     identity_id: Optional[ScrapeResult_identity_id] = None
     # Concatenated Markdown (format=markdown path).
     markdown: Optional[ScrapeResult_markdown] = None
+    # Request id for billing correlation.
+    request_id: Optional[ScrapeResult_request_id] = None
     # Per-URL results (html/default path).
     results: Optional[list[ScrapePageResult]] = None
     # Aggregate run status (e.g. completed / partial / failed).
@@ -52,26 +58,32 @@ class ScrapeResult(AdditionalDataHolder, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .billing_receipt import BillingReceipt
         from .scrape_page_result import ScrapePageResult
         from .scrape_result_format import ScrapeResult_format
         from .scrape_result_identity_id import ScrapeResult_identity_id
         from .scrape_result_markdown import ScrapeResult_markdown
+        from .scrape_result_request_id import ScrapeResult_request_id
         from .scrape_result_status import ScrapeResult_status
         from .scrape_result_token_estimate import ScrapeResult_token_estimate
         from .scrape_result_warnings import ScrapeResult_warnings
 
+        from .billing_receipt import BillingReceipt
         from .scrape_page_result import ScrapePageResult
         from .scrape_result_format import ScrapeResult_format
         from .scrape_result_identity_id import ScrapeResult_identity_id
         from .scrape_result_markdown import ScrapeResult_markdown
+        from .scrape_result_request_id import ScrapeResult_request_id
         from .scrape_result_status import ScrapeResult_status
         from .scrape_result_token_estimate import ScrapeResult_token_estimate
         from .scrape_result_warnings import ScrapeResult_warnings
 
         fields: dict[str, Callable[[Any], None]] = {
+            "billing": lambda n : setattr(self, 'billing', n.get_object_value(BillingReceipt)),
             "format": lambda n : setattr(self, 'format', n.get_object_value(ScrapeResult_format)),
             "identity_id": lambda n : setattr(self, 'identity_id', n.get_object_value(ScrapeResult_identity_id)),
             "markdown": lambda n : setattr(self, 'markdown', n.get_object_value(ScrapeResult_markdown)),
+            "request_id": lambda n : setattr(self, 'request_id', n.get_object_value(ScrapeResult_request_id)),
             "results": lambda n : setattr(self, 'results', n.get_collection_of_object_values(ScrapePageResult)),
             "status": lambda n : setattr(self, 'status', n.get_object_value(ScrapeResult_status)),
             "token_estimate": lambda n : setattr(self, 'token_estimate', n.get_object_value(ScrapeResult_token_estimate)),
@@ -87,9 +99,11 @@ class ScrapeResult(AdditionalDataHolder, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("billing", self.billing)
         writer.write_object_value("format", self.format)
         writer.write_object_value("identity_id", self.identity_id)
         writer.write_object_value("markdown", self.markdown)
+        writer.write_object_value("request_id", self.request_id)
         writer.write_collection_of_object_values("results", self.results)
         writer.write_object_value("status", self.status)
         writer.write_object_value("token_estimate", self.token_estimate)

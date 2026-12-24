@@ -7,18 +7,25 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .agent.agent_request_builder import AgentRequestBuilder
+    from .auth.auth_request_builder import AuthRequestBuilder
+    from .billing.billing_request_builder import BillingRequestBuilder
     from .cdp.cdp_request_builder import CdpRequestBuilder
     from .content.content_request_builder import ContentRequestBuilder
     from .crawl.crawl_request_builder import CrawlRequestBuilder
     from .crawl_runs.crawl_runs_request_builder import CrawlRunsRequestBuilder
+    from .credits.credits_request_builder import CreditsRequestBuilder
     from .datasets.datasets_request_builder import DatasetsRequestBuilder
     from .downloads.downloads_request_builder import DownloadsRequestBuilder
     from .extract.extract_request_builder import ExtractRequestBuilder
+    from .keys.keys_request_builder import KeysRequestBuilder
     from .kv.kv_request_builder import KvRequestBuilder
     from .map.map_request_builder import MapRequestBuilder
+    from .me.me_request_builder import MeRequestBuilder
+    from .newsletter.newsletter_request_builder import NewsletterRequestBuilder
     from .page.page_request_builder import PageRequestBuilder
     from .pdf.pdf_request_builder import PdfRequestBuilder
     from .profiles.profiles_request_builder import ProfilesRequestBuilder
+    from .realtime.realtime_request_builder import RealtimeRequestBuilder
     from .recordings.recordings_request_builder import RecordingsRequestBuilder
     from .schedules.schedules_request_builder import SchedulesRequestBuilder
     from .scrape.scrape_request_builder import ScrapeRequestBuilder
@@ -51,6 +58,24 @@ class V1RequestBuilder(BaseRequestBuilder):
         from .agent.agent_request_builder import AgentRequestBuilder
 
         return AgentRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def auth(self) -> AuthRequestBuilder:
+        """
+        The auth property
+        """
+        from .auth.auth_request_builder import AuthRequestBuilder
+
+        return AuthRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def billing(self) -> BillingRequestBuilder:
+        """
+        The billing property
+        """
+        from .billing.billing_request_builder import BillingRequestBuilder
+
+        return BillingRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def cdp(self) -> CdpRequestBuilder:
@@ -89,6 +114,15 @@ class V1RequestBuilder(BaseRequestBuilder):
         return CrawlRunsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def credits(self) -> CreditsRequestBuilder:
+        """
+        The credits property
+        """
+        from .credits.credits_request_builder import CreditsRequestBuilder
+
+        return CreditsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def datasets(self) -> DatasetsRequestBuilder:
         """
         The datasets property
@@ -116,6 +150,15 @@ class V1RequestBuilder(BaseRequestBuilder):
         return ExtractRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def keys(self) -> KeysRequestBuilder:
+        """
+        The keys property
+        """
+        from .keys.keys_request_builder import KeysRequestBuilder
+
+        return KeysRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def kv(self) -> KvRequestBuilder:
         """
         The kv property
@@ -132,6 +175,24 @@ class V1RequestBuilder(BaseRequestBuilder):
         from .map.map_request_builder import MapRequestBuilder
 
         return MapRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def me(self) -> MeRequestBuilder:
+        """
+        The me property
+        """
+        from .me.me_request_builder import MeRequestBuilder
+
+        return MeRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def newsletter(self) -> NewsletterRequestBuilder:
+        """
+        The newsletter property
+        """
+        from .newsletter.newsletter_request_builder import NewsletterRequestBuilder
+
+        return NewsletterRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def page(self) -> PageRequestBuilder:
@@ -159,6 +220,15 @@ class V1RequestBuilder(BaseRequestBuilder):
         from .profiles.profiles_request_builder import ProfilesRequestBuilder
 
         return ProfilesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def realtime(self) -> RealtimeRequestBuilder:
+        """
+        The realtime property
+        """
+        from .realtime.realtime_request_builder import RealtimeRequestBuilder
+
+        return RealtimeRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def recordings(self) -> RecordingsRequestBuilder:

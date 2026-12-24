@@ -15,6 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ......models.problem_details import ProblemDetails
+    from .start_post_response import StartPostResponse
 
 class StartRequestBuilder(BaseRequestBuilder):
     """
@@ -29,11 +30,11 @@ class StartRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/recordings/{recording_%2Did}/visual/start", path_parameters)
     
-    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[StartPostResponse]:
         """
-        Start a visual recording for a live session. Creates a session_recordings row. Returns 201 with the recording row id. Security gates (in order): 1. 2. 3. ownership gate: session ownership verified
+        Start a visual recording of a live browser session. Purpose: begin recording the visible frames of a running session so you can review or export it later. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `session_id` (required, path) identifies the live session. Request: POST /v1/recordings/{session_id}/visual/start with no body. Success: 201 with {"recording_id": "rec_123", "session_id": "sess_123", "status": "recording"}. Errors: 401 for missing credentials, 403 when your plan does not include visual recording or the required permission is missing, and 404 when the session is not found. Billing: recording time counts toward your plan's quota. Limits: one active recording per session; call the stop endpoint to finalize it. Access is checked in three steps: authentication, an entitlement check, and Ownership verification that the session belongs to your account. Data and privacy: this operation creates a recording of your own session; captured frames are retained only for the lifetime of the recording and can be deleted at any time. See the Privacy Policy and Cookie Notice for details.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[StartPostResponse]
         """
         request_info = self.to_post_request_information(
             request_configuration
@@ -45,11 +46,13 @@ class StartRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .start_post_response import StartPostResponse
+
+        return await self.request_adapter.send_async(request_info, StartPostResponse, error_mapping)
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Start a visual recording for a live session. Creates a session_recordings row. Returns 201 with the recording row id. Security gates (in order): 1. 2. 3. ownership gate: session ownership verified
+        Start a visual recording of a live browser session. Purpose: begin recording the visible frames of a running session so you can review or export it later. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `session_id` (required, path) identifies the live session. Request: POST /v1/recordings/{session_id}/visual/start with no body. Success: 201 with {"recording_id": "rec_123", "session_id": "sess_123", "status": "recording"}. Errors: 401 for missing credentials, 403 when your plan does not include visual recording or the required permission is missing, and 404 when the session is not found. Billing: recording time counts toward your plan's quota. Limits: one active recording per session; call the stop endpoint to finalize it. Access is checked in three steps: authentication, an entitlement check, and Ownership verification that the session belongs to your account. Data and privacy: this operation creates a recording of your own session; captured frames are retained only for the lifetime of the recording and can be deleted at any time. See the Privacy Policy and Cookie Notice for details.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

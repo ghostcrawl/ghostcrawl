@@ -9,10 +9,10 @@ Pydantic params validation.
 
 ## Install
 
-The current release is **2.4.1** (`ghostcrawl-langchain==2.4.1`):
+The current published release is **2.4.2** (`ghostcrawl-langchain==2.4.2`); 2.4.3 is in source and pending publication:
 
 ```bash
-pip install ghostcrawl-langchain==2.4.1
+pip install ghostcrawl-langchain==2.4.2
 ```
 
 **Publish = yes** (public PyPI `ghostcrawl-langchain`).

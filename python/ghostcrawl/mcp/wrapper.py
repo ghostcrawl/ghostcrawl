@@ -301,6 +301,14 @@ class GhostCrawlMCPClient:
         """Delete a recording by ID."""
         return await self._call("delete_recording", kwargs)
 
+    async def capabilities(self, **kwargs: Any) -> Any:
+        """List registered MCP tools and shared contract versions."""
+        return await self._call("capabilities", kwargs)
+
+    async def job(self, action: str, job_id: str, **kwargs: Any) -> Any:
+        """Poll (action="status") or cancel (action="cancel") a durable job."""
+        return await self._call("job", {"action": action, "job_id": job_id, **kwargs})
+
     async def ping(self) -> Any:
         """Health-check tool.  Returns 'pong'.  Verifies server is reachable.
 

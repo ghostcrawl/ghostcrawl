@@ -4,10 +4,10 @@ The official Python client for the [GhostCrawl](https://ghostcrawl.io) API. Coll
 
 ## Install
 
-Product version **2.4.1**; published PyPI package latest **2.3.91** (a 2.3.9-band patch identifier from the prior release — registry artifacts are immutable; product is now 2.4.1). Source version files remain at 2.4.1:
+Published PyPI release **2.4.2** (pinned below). Version 2.4.3 is in source and pending publication; this pin moves to 2.4.3 once it publishes:
 
 ```bash
-pip install ghostcrawl==2.4.1
+pip install ghostcrawl==2.4.2
 ```
 
 Requires Python 3.11+. Runtime dependencies: `httpx>=0.28.1`.

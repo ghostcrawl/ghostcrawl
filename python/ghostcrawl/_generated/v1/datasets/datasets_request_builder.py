@@ -15,6 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
+    from .datasets_get_response import DatasetsGetResponse
     from .datasets_post_request_body import DatasetsPostRequestBody
     from .item.with_name_item_request_builder import WithNameItemRequestBuilder
 
@@ -45,11 +46,11 @@ class DatasetsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["name"] = name
         return WithNameItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[DatasetsRequestBuilderGetQueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[DatasetsRequestBuilderGetQueryParameters]] = None) -> Optional[DatasetsGetResponse]:
         """
-        cursor pagination. (created_at, id) base64 tuple; created_at_from > created_at_to → 400 (not 422).
+        List datasets with cursor pagination. Purpose: retrieve the datasets stored in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/datasets?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 4}, where each item is a dataset object with id, name, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns dataset metadata from your own account; a dataset you saved is retained until you delete it. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[DatasetsGetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -61,7 +62,9 @@ class DatasetsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .datasets_get_response import DatasetsGetResponse
+
+        return await self.request_adapter.send_async(request_info, DatasetsGetResponse, error_mapping)
     
     async def post(self,body: DatasetsPostRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
@@ -86,7 +89,7 @@ class DatasetsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[DatasetsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        cursor pagination. (created_at, id) base64 tuple; created_at_from > created_at_to → 400 (not 422).
+        List datasets with cursor pagination. Purpose: retrieve the datasets stored in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/datasets?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 4}, where each item is a dataset object with id, name, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns dataset metadata from your own account; a dataset you saved is retained until you delete it. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -123,7 +126,7 @@ class DatasetsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class DatasetsRequestBuilderGetQueryParameters():
         """
-        cursor pagination. (created_at, id) base64 tuple; created_at_from > created_at_to → 400 (not 422).
+        List datasets with cursor pagination. Purpose: retrieve the datasets stored in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/datasets?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 4}, where each item is a dataset object with id, name, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns dataset metadata from your own account; a dataset you saved is retained until you delete it. See the Privacy Policy and Cookie Notice.
         """
         created_at_from: Optional[str] = None
 

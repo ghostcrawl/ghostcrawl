@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ......models.problem_details import ProblemDetails
     from .append_post_request_body import AppendPostRequestBody
+    from .append_post_response import AppendPostResponse
 
 class AppendRequestBuilder(BaseRequestBuilder):
     """
@@ -30,12 +31,12 @@ class AppendRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/datasets/{name}/rows/append", path_parameters)
     
-    async def post(self,body: AppendPostRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,body: AppendPostRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[AppendPostResponse]:
         """
         append rows to an existing dataset. Returns {appended: N} on success. Rejects when rows is not a list of objects (422) or exceeds the per-request cap (413).
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[AppendPostResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -49,7 +50,9 @@ class AppendRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .append_post_response import AppendPostResponse
+
+        return await self.request_adapter.send_async(request_info, AppendPostResponse, error_mapping)
     
     def to_post_request_information(self,body: AppendPostRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

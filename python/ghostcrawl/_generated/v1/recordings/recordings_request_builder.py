@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from .item.recording_item_request_builder import Recording_ItemRequestBuilder
+    from .recordings_get_response import RecordingsGetResponse
 
 class RecordingsRequestBuilder(BaseRequestBuilder):
     """
@@ -44,11 +45,11 @@ class RecordingsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["recording_%2Did"] = recording_id
         return Recording_ItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[RecordingsRequestBuilderGetQueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[RecordingsRequestBuilderGetQueryParameters]] = None) -> Optional[RecordingsGetResponse]:
         """
-        cursor pagination. items[*] shape unchanged. created_at_from > created_at_to → 400 (not 422).
+        List recordings with cursor pagination. Purpose: retrieve the recordings saved in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more. Request: GET /v1/recordings?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 5}, where each item is a recording object with id, session_id, status, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns recording metadata from your own account; GhostCrawl retains a recording until you delete it. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[RecordingsGetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -60,11 +61,13 @@ class RecordingsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .recordings_get_response import RecordingsGetResponse
+
+        return await self.request_adapter.send_async(request_info, RecordingsGetResponse, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[RecordingsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        cursor pagination. items[*] shape unchanged. created_at_from > created_at_to → 400 (not 422).
+        List recordings with cursor pagination. Purpose: retrieve the recordings saved in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more. Request: GET /v1/recordings?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 5}, where each item is a recording object with id, session_id, status, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns recording metadata from your own account; GhostCrawl retains a recording until you delete it. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -86,7 +89,7 @@ class RecordingsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class RecordingsRequestBuilderGetQueryParameters():
         """
-        cursor pagination. items[*] shape unchanged. created_at_from > created_at_to → 400 (not 422).
+        List recordings with cursor pagination. Purpose: retrieve the recordings saved in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more. Request: GET /v1/recordings?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 5}, where each item is a recording object with id, session_id, status, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns recording metadata from your own account; GhostCrawl retains a recording until you delete it. See the Privacy Policy and Cookie Notice.
         """
         created_at_from: Optional[str] = None
 

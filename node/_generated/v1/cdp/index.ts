@@ -4,6 +4,8 @@
 // @ts-ignore
 import { FrameRequestBuilderRequestsMetadata, type FrameRequestBuilder } from './frame/index.js';
 // @ts-ignore
+import { InputRequestBuilderRequestsMetadata, type InputRequestBuilder } from './input/index.js';
+// @ts-ignore
 import { type UrlRequestBuilder, UrlRequestBuilderRequestsMetadata } from './url/index.js';
 // @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata } from '@microsoft/kiota-abstractions';
@@ -16,6 +18,10 @@ export interface CdpRequestBuilder extends BaseRequestBuilder<CdpRequestBuilder>
      * The frame property
      */
     get frame(): FrameRequestBuilder;
+    /**
+     * The input property
+     */
+    get input(): InputRequestBuilder;
     /**
      * The url property
      */
@@ -31,6 +37,9 @@ export const CdpRequestBuilderUriTemplate = "{+baseurl}/v1/cdp";
 export const CdpRequestBuilderNavigationMetadata: Record<Exclude<keyof CdpRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
     frame: {
         requestsMetadata: FrameRequestBuilderRequestsMetadata,
+    },
+    input: {
+        requestsMetadata: InputRequestBuilderRequestsMetadata,
     },
     url: {
         requestsMetadata: UrlRequestBuilderRequestsMetadata,

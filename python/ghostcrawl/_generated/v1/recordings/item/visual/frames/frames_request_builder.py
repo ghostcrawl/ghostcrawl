@@ -15,6 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ......models.problem_details import ProblemDetails
+    from .frames_get_response import FramesGetResponse
 
 class FramesRequestBuilder(BaseRequestBuilder):
     """
@@ -29,11 +30,11 @@ class FramesRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/recordings/{recording_%2Did}/visual/frames{?cursor*,limit*}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[FramesRequestBuilderGetQueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[FramesRequestBuilderGetQueryParameters]] = None) -> Optional[FramesGetResponse]:
         """
         List paginated frame references for frame-by-frame replay. next_cursor == -1 means no more pages.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[FramesGetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -45,7 +46,9 @@ class FramesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .frames_get_response import FramesGetResponse
+
+        return await self.request_adapter.send_async(request_info, FramesGetResponse, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[FramesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """

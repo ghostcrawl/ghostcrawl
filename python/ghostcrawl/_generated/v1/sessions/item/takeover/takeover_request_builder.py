@@ -33,7 +33,7 @@ class TakeoverRequestBuilder(BaseRequestBuilder):
     async def post(self,body: TakeoverActionBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
         Start or release an interactive takeover of a live browser session. Send ``{"action": "mint"}`` to begin a takeover: you receive a short-lived token you can use to open the interactive session and drive it yourself. Send ``{"action": "release"}`` to hand control back and return the session to view-only. Requires a paid plan and ownership of the session.
-        param body: The request body
+        param body: Request body for starting or ending an interactive takeover.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: bytes
         """
@@ -54,7 +54,7 @@ class TakeoverRequestBuilder(BaseRequestBuilder):
     def to_post_request_information(self,body: TakeoverActionBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
         Start or release an interactive takeover of a live browser session. Send ``{"action": "mint"}`` to begin a takeover: you receive a short-lived token you can use to open the interactive session and drive it yourself. Send ``{"action": "release"}`` to hand control back and return the session to view-only. Requires a paid plan and ownership of the session.
-        param body: The request body
+        param body: Request body for starting or ending an interactive takeover.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

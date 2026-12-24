@@ -30,12 +30,12 @@ class DetachRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/storage-states/detach", path_parameters)
     
-    async def post(self,body: StorageStateDetachRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,body: StorageStateDetachRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
         """
         clear profile sticky-attach binding. Removes the storage state binding from a profile so subsequent sessions start without a pre-loaded storage state. Returns 204.
         param body: clear sticky-attach binding.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: None
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -49,7 +49,7 @@ class DetachRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        return await self.request_adapter.send_no_response_content_async(request_info, error_mapping)
     
     def to_post_request_information(self,body: StorageStateDetachRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
@@ -62,7 +62,7 @@ class DetachRequestBuilder(BaseRequestBuilder):
             raise TypeError("body cannot be null.")
         request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
-        request_info.headers.try_add("Accept", "application/json")
+        request_info.headers.try_add("Accept", "application/problem+json")
         request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
         return request_info
     

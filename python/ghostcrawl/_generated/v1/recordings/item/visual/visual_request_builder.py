@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from .frames.frames_request_builder import FramesRequestBuilder
     from .start.start_request_builder import StartRequestBuilder
     from .stop.stop_request_builder import StopRequestBuilder
+    from .visual_get_response import VisualGetResponse
 
 class VisualRequestBuilder(BaseRequestBuilder):
     """
@@ -32,11 +33,11 @@ class VisualRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/v1/recordings/{recording_%2Did}/visual", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[VisualGetResponse]:
         """
         Get the HLS-style manifest pointer for a visual recording. Returns 200 {manifest_url, frame_count, status, engine} or 404 for
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[VisualGetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -48,7 +49,9 @@ class VisualRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .visual_get_response import VisualGetResponse
+
+        return await self.request_adapter.send_async(request_info, VisualGetResponse, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

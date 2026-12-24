@@ -15,7 +15,10 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
+    from .crawl_runs400_error import CrawlRuns400Error
+    from .crawl_runs_get_response import CrawlRunsGetResponse
     from .crawl_runs_post_request_body import CrawlRunsPostRequestBody
+    from .crawl_runs_post_response import CrawlRunsPostResponse
     from .item.with_run_item_request_builder import WithRun_ItemRequestBuilder
 
 class CrawlRunsRequestBuilder(BaseRequestBuilder):
@@ -45,30 +48,33 @@ class CrawlRunsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["run_id"] = run_id
         return WithRun_ItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[CrawlRunsRequestBuilderGetQueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[CrawlRunsRequestBuilderGetQueryParameters]] = None) -> Optional[CrawlRunsGetResponse]:
         """
-        cursor pagination. {items, next_cursor, total_count}. change in; created_at_from > created_at_to → 400 (not 422). Error envelope for 403 unchanged (at error layer).
+        List crawl runs with cursor pagination. Purpose: retrieve the crawl runs in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it on the first request and pass the returned `next_cursor` to fetch the next page; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/crawl-runs?limit=20. Success: 200 with a cursor-paginated page {"items": [.], "next_cursor": "<opaque>", "total_count": 42}, where each item is a crawl-run object with id, status, seed_url, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to` (an inverted date range). Billing: listing is free and counts as a read request toward your quota. Limits: page size is capped and cursors are opaque, do not construct them. Data and privacy: this read-only operation returns crawl-run metadata from your own account; GhostCrawl retains run metadata for the life of your account. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[CrawlRunsGetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
         )
         from ...models.problem_details import ProblemDetails
+        from .crawl_runs400_error import CrawlRuns400Error
 
         error_mapping: dict[str, type[ParsableFactory]] = {
             "422": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .crawl_runs_get_response import CrawlRunsGetResponse
+
+        return await self.request_adapter.send_async(request_info, CrawlRunsGetResponse, error_mapping)
     
-    async def post(self,body: CrawlRunsPostRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
+    async def post(self,body: CrawlRunsPostRequestBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CrawlRunsPostResponse]:
         """
         Start a crawl run
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[CrawlRunsPostResponse]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -76,9 +82,10 @@ class CrawlRunsRequestBuilder(BaseRequestBuilder):
             body, request_configuration
         )
         from ...models.problem_details import ProblemDetails
+        from .crawl_runs400_error import CrawlRuns400Error
 
         error_mapping: dict[str, type[ParsableFactory]] = {
-            "400": ProblemDetails,
+            "400": CrawlRuns400Error,
             "401": ProblemDetails,
             "402": ProblemDetails,
             "404": ProblemDetails,
@@ -89,11 +96,13 @@ class CrawlRunsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .crawl_runs_post_response import CrawlRunsPostResponse
+
+        return await self.request_adapter.send_async(request_info, CrawlRunsPostResponse, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[CrawlRunsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        cursor pagination. {items, next_cursor, total_count}. change in; created_at_from > created_at_to → 400 (not 422). Error envelope for 403 unchanged (at error layer).
+        List crawl runs with cursor pagination. Purpose: retrieve the crawl runs in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it on the first request and pass the returned `next_cursor` to fetch the next page; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/crawl-runs?limit=20. Success: 200 with a cursor-paginated page {"items": [.], "next_cursor": "<opaque>", "total_count": 42}, where each item is a crawl-run object with id, status, seed_url, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to` (an inverted date range). Billing: listing is free and counts as a read request toward your quota. Limits: page size is capped and cursors are opaque, do not construct them. Data and privacy: this read-only operation returns crawl-run metadata from your own account; GhostCrawl retains run metadata for the life of your account. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -130,7 +139,7 @@ class CrawlRunsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class CrawlRunsRequestBuilderGetQueryParameters():
         """
-        cursor pagination. {items, next_cursor, total_count}. change in; created_at_from > created_at_to → 400 (not 422). Error envelope for 403 unchanged (at error layer).
+        List crawl runs with cursor pagination. Purpose: retrieve the crawl runs in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it on the first request and pass the returned `next_cursor` to fetch the next page; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/crawl-runs?limit=20. Success: 200 with a cursor-paginated page {"items": [.], "next_cursor": "<opaque>", "total_count": 42}, where each item is a crawl-run object with id, status, seed_url, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to` (an inverted date range). Billing: listing is free and counts as a read request toward your quota. Limits: page size is capped and cursors are opaque, do not construct them. Data and privacy: this read-only operation returns crawl-run metadata from your own account; GhostCrawl retains run metadata for the life of your account. See the Privacy Policy and Cookie Notice.
         """
         created_at_from: Optional[str] = None
 

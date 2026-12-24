@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from ...models.scrape_request import ScrapeRequest
     from ...models.scrape_result import ScrapeResult
     from .batch.batch_request_builder import BatchRequestBuilder
+    from .scrape_result4_x_x_error import ScrapeResult4XXError
+    from .scrape_result5_x_x_error import ScrapeResult5XXError
 
 class ScrapeRequestBuilder(BaseRequestBuilder):
     """
@@ -45,6 +47,8 @@ class ScrapeRequestBuilder(BaseRequestBuilder):
             body, request_configuration
         )
         from ...models.problem_details import ProblemDetails
+        from .scrape_result4_x_x_error import ScrapeResult4XXError
+        from .scrape_result5_x_x_error import ScrapeResult5XXError
 
         error_mapping: dict[str, type[ParsableFactory]] = {
             "400": ProblemDetails,
@@ -52,10 +56,11 @@ class ScrapeRequestBuilder(BaseRequestBuilder):
             "402": ProblemDetails,
             "422": ProblemDetails,
             "429": ProblemDetails,
+            "4XX": ScrapeResult4XXError,
             "500": ProblemDetails,
             "503": ProblemDetails,
             "504": ProblemDetails,
-            "XXX": ProblemDetails,
+            "5XX": ScrapeResult5XXError,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 

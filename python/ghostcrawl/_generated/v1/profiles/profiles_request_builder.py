@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.profile_create_request import ProfileCreateRequest
     from .item.with_name_item_request_builder import WithNameItemRequestBuilder
+    from .profiles_get_response import ProfilesGetResponse
 
 class ProfilesRequestBuilder(BaseRequestBuilder):
     """
@@ -45,11 +46,11 @@ class ProfilesRequestBuilder(BaseRequestBuilder):
         url_tpl_params["name"] = name
         return WithNameItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[ProfilesRequestBuilderGetQueryParameters]] = None) -> Optional[bytes]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[ProfilesRequestBuilderGetQueryParameters]] = None) -> Optional[ProfilesGetResponse]:
         """
-        cursor pagination. new endpoint. silently created_at_from > created_at_to → 400 (not 422).
+        List browser profiles with cursor pagination. Purpose: retrieve the browser profiles saved in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/profiles?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 7}, where each item is a profile object with id, name, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns profile metadata from your own account; GhostCrawl retains profile metadata for the life of your account. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: bytes
+        Returns: Optional[ProfilesGetResponse]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -61,7 +62,9 @@ class ProfilesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_primitive_async(request_info, "bytes", error_mapping)
+        from .profiles_get_response import ProfilesGetResponse
+
+        return await self.request_adapter.send_async(request_info, ProfilesGetResponse, error_mapping)
     
     async def post(self,body: ProfileCreateRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
@@ -86,7 +89,7 @@ class ProfilesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ProfilesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        cursor pagination. new endpoint. silently created_at_from > created_at_to → 400 (not 422).
+        List browser profiles with cursor pagination. Purpose: retrieve the browser profiles saved in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/profiles?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 7}, where each item is a profile object with id, name, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns profile metadata from your own account; GhostCrawl retains profile metadata for the life of your account. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -123,7 +126,7 @@ class ProfilesRequestBuilder(BaseRequestBuilder):
     @dataclass
     class ProfilesRequestBuilderGetQueryParameters():
         """
-        cursor pagination. new endpoint. silently created_at_from > created_at_to → 400 (not 422).
+        List browser profiles with cursor pagination. Purpose: retrieve the browser profiles saved in your account, newest first. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page, omit it initially and pass the returned `next_cursor` to fetch more; `created_at_from` and `created_at_to` (optional) filter by creation time. Request: GET /v1/profiles?limit=20. Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total_count": 7}, where each item is a profile object with id, name, and timestamps. Errors: 401 for missing credentials, 403 if your key lacks read permission, and 400 when `created_at_from` is later than `created_at_to`. Billing: listing is free and counts as a read request. Limits: page size is capped; cursors are opaque. Data and privacy: this read-only operation returns profile metadata from your own account; GhostCrawl retains profile metadata for the life of your account. See the Privacy Policy and Cookie Notice.
         """
         created_at_from: Optional[str] = None
 

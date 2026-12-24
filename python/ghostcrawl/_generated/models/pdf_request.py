@@ -9,22 +9,23 @@ if TYPE_CHECKING:
     from .pdf_request_identity import PdfRequest_identity
     from .pdf_request_identity_country import PdfRequest_identity_country
     from .pdf_request_language import PdfRequest_language
+    from .pdf_request_max_credits import PdfRequest_max_credits
     from .pdf_request_profile import PdfRequest_profile
     from .pdf_request_proxy import PdfRequest_proxy
 
 @dataclass
 class PdfRequest(AdditionalDataHolder, Parsable):
     """
-    POST /v1/pdf request body, render a URL to PDF. Renders the target URL to a PDF document. Any requested engine produces real PDF bytes — the PDF-capable engine is selected automatically (capability pin). Security: - The URL is validated against private/loopback/metadata targets. - All traffic egresses through your configured proxy. - Subject to your daily request quota.
+    POST /v1/pdf request body, render a URL to PDF. Renders the target URL to a PDF document. Any requested engine produces real PDF bytes, the PDF-capable engine is selected automatically (capability pin). Security: - The URL is validated against private/loopback/metadata targets. - All traffic egresses through your configured proxy. - Subject to your daily request quota.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
     from .pdf_request_engine import PdfRequest_engine
 
-    # Engine override. Engine override. PDF output is produced by the PDF-capable engine regardless of the requested value (transparent capability pin).
+    # Engine override. PDF output is produced by the PDF-capable engine regardless of the requested value (transparent capability pin).
     engine: Optional[PdfRequest_engine] = PdfRequest_engine("auto")
-    # Bypass geo-coherence: claim identity_country's geo (timezone + geolocation) REGARDLESS of the exit IP. Requires a pinned identity_country + geo_select tier. Default off (geo follows the exit; forcing may create an IP<->timezone mismatch).
+    # Advanced geo override for entitled accounts. When enabled, uses the pinned `identity_country` timezone and location even if it differs from the exit IP. Ignored when your account is not entitled. Default off, geo follows the exit; use `identity_country` for standard country pinning on plans that include it.
     geo_force: Optional[bool] = False
     # Re-use a persisted identity.
     identity: Optional[PdfRequest_identity] = None
@@ -32,6 +33,8 @@ class PdfRequest(AdditionalDataHolder, Parsable):
     identity_country: Optional[PdfRequest_identity_country] = None
     # Browser language tag override (e.g. 'en-US').
     language: Optional[PdfRequest_language] = None
+    # Optional authorized credit cap for this request. If the charge would exceed it, the request is refused with 402 max_credits_exceeded and 0 credits are charged (never a partial debit). Estimate first via POST /v1/credits/estimate.
+    max_credits: Optional[PdfRequest_max_credits] = None
     # Named persistent profile.
     profile: Optional[PdfRequest_profile] = None
     # Override proxy URL for this request.
@@ -59,6 +62,7 @@ class PdfRequest(AdditionalDataHolder, Parsable):
         from .pdf_request_identity import PdfRequest_identity
         from .pdf_request_identity_country import PdfRequest_identity_country
         from .pdf_request_language import PdfRequest_language
+        from .pdf_request_max_credits import PdfRequest_max_credits
         from .pdf_request_profile import PdfRequest_profile
         from .pdf_request_proxy import PdfRequest_proxy
 
@@ -66,6 +70,7 @@ class PdfRequest(AdditionalDataHolder, Parsable):
         from .pdf_request_identity import PdfRequest_identity
         from .pdf_request_identity_country import PdfRequest_identity_country
         from .pdf_request_language import PdfRequest_language
+        from .pdf_request_max_credits import PdfRequest_max_credits
         from .pdf_request_profile import PdfRequest_profile
         from .pdf_request_proxy import PdfRequest_proxy
 
@@ -75,6 +80,7 @@ class PdfRequest(AdditionalDataHolder, Parsable):
             "identity": lambda n : setattr(self, 'identity', n.get_object_value(PdfRequest_identity)),
             "identity_country": lambda n : setattr(self, 'identity_country', n.get_object_value(PdfRequest_identity_country)),
             "language": lambda n : setattr(self, 'language', n.get_object_value(PdfRequest_language)),
+            "max_credits": lambda n : setattr(self, 'max_credits', n.get_object_value(PdfRequest_max_credits)),
             "profile": lambda n : setattr(self, 'profile', n.get_object_value(PdfRequest_profile)),
             "proxy": lambda n : setattr(self, 'proxy', n.get_object_value(PdfRequest_proxy)),
             "url": lambda n : setattr(self, 'url', n.get_str_value()),
@@ -94,6 +100,7 @@ class PdfRequest(AdditionalDataHolder, Parsable):
         writer.write_object_value("identity", self.identity)
         writer.write_object_value("identity_country", self.identity_country)
         writer.write_object_value("language", self.language)
+        writer.write_object_value("max_credits", self.max_credits)
         writer.write_object_value("profile", self.profile)
         writer.write_object_value("proxy", self.proxy)
         writer.write_str_value("url", self.url)

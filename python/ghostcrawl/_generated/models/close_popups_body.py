@@ -13,6 +13,10 @@ class ClosePopupsBody(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
+    # The detect_only property
+    detect_only: Optional[bool] = False
+    # The interact property
+    interact: Optional[bool] = False
     # The keep_host property
     keep_host: Optional[ClosePopupsBody_keep_host] = None
     # The profile_id property
@@ -43,6 +47,8 @@ class ClosePopupsBody(AdditionalDataHolder, Parsable):
         from .close_popups_body_profile_id import ClosePopupsBody_profile_id
 
         fields: dict[str, Callable[[Any], None]] = {
+            "detect_only": lambda n : setattr(self, 'detect_only', n.get_bool_value()),
+            "interact": lambda n : setattr(self, 'interact', n.get_bool_value()),
             "keep_host": lambda n : setattr(self, 'keep_host', n.get_object_value(ClosePopupsBody_keep_host)),
             "profile_id": lambda n : setattr(self, 'profile_id', n.get_object_value(ClosePopupsBody_profile_id)),
             "session_id": lambda n : setattr(self, 'session_id', n.get_str_value()),
@@ -57,6 +63,8 @@ class ClosePopupsBody(AdditionalDataHolder, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_bool_value("detect_only", self.detect_only)
+        writer.write_bool_value("interact", self.interact)
         writer.write_object_value("keep_host", self.keep_host)
         writer.write_object_value("profile_id", self.profile_id)
         writer.write_str_value("session_id", self.session_id)

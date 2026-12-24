@@ -304,6 +304,10 @@ class SyncGhostCrawl:
         """Return the caller's account profile — ``GET /v1/me`` (sync)."""
         return self._call(self._async.me())
 
+    def estimate_credits(self, verb: str, **kwargs: typing.Any) -> typing.Any:
+        """Price a billable request — ``POST /v1/credits/estimate`` (sync)."""
+        return self._call(self._async.estimate_credits(verb, **kwargs))
+
     def usage(self, **kwargs: typing.Any) -> typing.Any:
         """Return the caller's usage + quota report — ``GET /v1/me/usage`` (sync)."""
         return self._call(self._async.usage(**kwargs))

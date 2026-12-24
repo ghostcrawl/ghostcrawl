@@ -20,6 +20,7 @@ export {
     DatasetsClient,
     RecordingsClient,
     KVClient,
+    creditsCharged,
 } from "./facade.js";
 export type {
     GhostCrawlClientOptions,

@@ -49,7 +49,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> Optional[WebhookListResponse]:
         """
-        cursor pagination. without it → 403.
+        List webhooks with cursor pagination. Purpose: retrieve the webhook endpoints registered in your account. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page. On the initial request omit the cursor; when a next_cursor is returned, pass it as `cursor` to fetch the following page. Errors: 401 for missing credentials and 403 if your key is not entitled to use a restricted filter (that filtered view is available only to keys with the corresponding permission). Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total": 3}, where each item is a webhook object with id, url, and event list; secrets are never returned. Billing: listing is free and counts as a read request. Limits: page size is capped; next_cursor may be empty on the last page. Data and privacy: this read-only operation returns webhook configuration from your own account; webhook secrets are never included. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[WebhookListResponse]
         """
@@ -92,7 +92,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        cursor pagination. without it → 403.
+        List webhooks with cursor pagination. Purpose: retrieve the webhook endpoints registered in your account. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page. On the initial request omit the cursor; when a next_cursor is returned, pass it as `cursor` to fetch the following page. Errors: 401 for missing credentials and 403 if your key is not entitled to use a restricted filter (that filtered view is available only to keys with the corresponding permission). Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total": 3}, where each item is a webhook object with id, url, and event list; secrets are never returned. Billing: listing is free and counts as a read request. Limits: page size is capped; next_cursor may be empty on the last page. Data and privacy: this read-only operation returns webhook configuration from your own account; webhook secrets are never included. See the Privacy Policy and Cookie Notice.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,7 +129,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     @dataclass
     class WebhooksRequestBuilderGetQueryParameters():
         """
-        cursor pagination. without it → 403.
+        List webhooks with cursor pagination. Purpose: retrieve the webhook endpoints registered in your account. Authentication: supply your API key as Authorization: Bearer or via the X-Api-Key header. Parameters: `limit` (optional, default 20) sets page size; `cursor` (optional) continues a previous page. On the initial request omit the cursor; when a next_cursor is returned, pass it as `cursor` to fetch the following page. Errors: 401 for missing credentials and 403 if your key is not entitled to use a restricted filter (that filtered view is available only to keys with the corresponding permission). Success: 200 with {"items": [.], "next_cursor": "<opaque>", "total": 3}, where each item is a webhook object with id, url, and event list; secrets are never returned. Billing: listing is free and counts as a read request. Limits: page size is capped; next_cursor may be empty on the last page. Data and privacy: this read-only operation returns webhook configuration from your own account; webhook secrets are never included. See the Privacy Policy and Cookie Notice.
         """
         created_at_from: Optional[str] = None
 
