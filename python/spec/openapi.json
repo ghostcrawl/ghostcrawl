@@ -745,6 +745,28 @@
         "title": "BillingReceipt",
         "type": "object"
       },
+      "CancelAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "cancel",
+            "title": "Action",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "run_id"
+        ],
+        "title": "CancelAction",
+        "type": "object"
+      },
       "CapacityExhausted429": {
         "properties": {
           "error": {
@@ -1994,6 +2016,22 @@
             "description": "JSON Schema describing the desired extraction output. Required for deterministic extraction (model_provider absent). Optional when using a connected model (model_provider present), when provided, the model is instructed to respond in JSON-mode conforming to this schema.",
             "title": "Schema"
           },
+          "truth_envelope": {
+            "anyOf": [
+              {
+                "enum": [
+                  "compact",
+                  "full"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opt-in truth/1 provenance envelope. 'compact' adds per-field observed/missing/conflicting/ambiguous/unavailable status, quality, and redacted evidence locators under 'truth'; 'full' adds redacted excerpts. Absent = legacy response unchanged. Available on every plan and in self-host (quality data is not a paid add-on). In connected-model mode fields are reported unavailable/blocked rather than given invented provenance.",
+            "title": "Truth Envelope"
+          },
           "url": {
             "anyOf": [
               {
@@ -2069,6 +2107,39 @@
           }
         },
         "title": "HarBody",
+        "type": "object"
+      },
+      "ListAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "list",
+            "title": "Action",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "ListAction",
         "type": "object"
       },
       "MapBody": {
@@ -2812,6 +2883,28 @@
           "code",
           "retryable"
         ],
+        "type": "object"
+      },
+      "ResumeAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "resume",
+            "title": "Action",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "run_id"
+        ],
+        "title": "ResumeAction",
         "type": "object"
       },
       "RetryDeliveryResponse": {
@@ -4065,6 +4158,172 @@
         "title": "SignupResponse",
         "type": "object"
       },
+      "StartAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "start",
+            "title": "Action",
+            "type": "string"
+          },
+          "engine": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "chrome",
+              "firefox",
+              "webkit"
+            ],
+            "title": "Engine",
+            "type": "string"
+          },
+          "extract_prompt": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extract Prompt"
+          },
+          "extract_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extract Schema"
+          },
+          "follow_patterns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Patterns"
+          },
+          "max_concurrency": {
+            "default": 2,
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Max Concurrency",
+            "type": "integer"
+          },
+          "max_depth": {
+            "default": 3,
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Max Depth",
+            "type": "integer"
+          },
+          "max_pages": {
+            "default": 100,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "politeness_ms": {
+            "default": 1000,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Politeness Ms",
+            "type": "integer"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "respect_robots_txt": {
+            "default": true,
+            "title": "Respect Robots Txt",
+            "type": "boolean"
+          },
+          "seed_urls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Seed Urls",
+            "type": "array"
+          },
+          "timeout_s": {
+            "anyOf": [
+              {
+                "maximum": 300,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout S"
+          },
+          "wait_until": {
+            "anyOf": [
+              {
+                "const": "completed",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Until"
+          }
+        },
+        "required": [
+          "action",
+          "seed_urls"
+        ],
+        "title": "StartAction",
+        "type": "object"
+      },
+      "StatusAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "status",
+            "title": "Action",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "run_id"
+        ],
+        "title": "StatusAction",
+        "type": "object"
+      },
       "StorageStateAttachRequest": {
         "additionalProperties": false,
         "description": "sticky-attach to a profile.",
@@ -4794,7 +5053,7 @@
   "info": {
     "description": "The GhostCrawl web data API: scrape, crawl, search, and extract any URL with real browser engines and consistent identity profiles.",
     "title": "GhostCrawl API",
-    "version": "2.4.3"
+    "version": "2.4.4"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6113,277 +6372,32 @@
           "content": {
             "application/json": {
               "schema": {
-                "$defs": {
-                  "CancelAction": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "action": {
-                        "const": "cancel",
-                        "title": "Action",
-                        "type": "string"
-                      },
-                      "run_id": {
-                        "maxLength": 64,
-                        "minLength": 1,
-                        "title": "Run Id",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "action",
-                      "run_id"
-                    ],
-                    "title": "CancelAction",
-                    "type": "object"
-                  },
-                  "ListAction": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "action": {
-                        "const": "list",
-                        "title": "Action",
-                        "type": "string"
-                      },
-                      "cursor": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "title": "Cursor"
-                      },
-                      "limit": {
-                        "default": 20,
-                        "maximum": 100,
-                        "minimum": 1,
-                        "title": "Limit",
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "action"
-                    ],
-                    "title": "ListAction",
-                    "type": "object"
-                  },
-                  "ResumeAction": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "action": {
-                        "const": "resume",
-                        "title": "Action",
-                        "type": "string"
-                      },
-                      "run_id": {
-                        "maxLength": 64,
-                        "minLength": 1,
-                        "title": "Run Id",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "action",
-                      "run_id"
-                    ],
-                    "title": "ResumeAction",
-                    "type": "object"
-                  },
-                  "StartAction": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "action": {
-                        "const": "start",
-                        "title": "Action",
-                        "type": "string"
-                      },
-                      "engine": {
-                        "default": "auto",
-                        "enum": [
-                          "auto",
-                          "chrome",
-                          "firefox",
-                          "webkit"
-                        ],
-                        "title": "Engine",
-                        "type": "string"
-                      },
-                      "extract_prompt": {
-                        "anyOf": [
-                          {
-                            "maxLength": 4000,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "title": "Extract Prompt"
-                      },
-                      "extract_schema": {
-                        "anyOf": [
-                          {
-                            "additionalProperties": true,
-                            "type": "object"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "title": "Extract Schema"
-                      },
-                      "follow_patterns": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "type": "string"
-                            },
-                            "maxItems": 50,
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "title": "Follow Patterns"
-                      },
-                      "max_concurrency": {
-                        "default": 2,
-                        "maximum": 10,
-                        "minimum": 1,
-                        "title": "Max Concurrency",
-                        "type": "integer"
-                      },
-                      "max_depth": {
-                        "default": 3,
-                        "maximum": 10,
-                        "minimum": 1,
-                        "title": "Max Depth",
-                        "type": "integer"
-                      },
-                      "max_pages": {
-                        "default": 100,
-                        "maximum": 10000,
-                        "minimum": 1,
-                        "title": "Max Pages",
-                        "type": "integer"
-                      },
-                      "politeness_ms": {
-                        "default": 1000,
-                        "maximum": 60000,
-                        "minimum": 0,
-                        "title": "Politeness Ms",
-                        "type": "integer"
-                      },
-                      "profile_id": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "title": "Profile Id"
-                      },
-                      "respect_robots_txt": {
-                        "default": true,
-                        "title": "Respect Robots Txt",
-                        "type": "boolean"
-                      },
-                      "seed_urls": {
-                        "items": {
-                          "type": "string"
-                        },
-                        "maxItems": 100,
-                        "minItems": 1,
-                        "title": "Seed Urls",
-                        "type": "array"
-                      },
-                      "timeout_s": {
-                        "anyOf": [
-                          {
-                            "maximum": 300,
-                            "minimum": 1,
-                            "type": "integer"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "title": "Timeout S"
-                      },
-                      "wait_until": {
-                        "anyOf": [
-                          {
-                            "const": "completed",
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "title": "Wait Until"
-                      }
-                    },
-                    "required": [
-                      "action",
-                      "seed_urls"
-                    ],
-                    "title": "StartAction",
-                    "type": "object"
-                  },
-                  "StatusAction": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "action": {
-                        "const": "status",
-                        "title": "Action",
-                        "type": "string"
-                      },
-                      "run_id": {
-                        "maxLength": 64,
-                        "minLength": 1,
-                        "title": "Run Id",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "action",
-                      "run_id"
-                    ],
-                    "title": "StatusAction",
-                    "type": "object"
-                  }
-                },
                 "additionalProperties": false,
                 "discriminator": {
                   "mapping": {
-                    "cancel": "#/$defs/CancelAction",
-                    "list": "#/$defs/ListAction",
-                    "resume": "#/$defs/ResumeAction",
-                    "start": "#/$defs/StartAction",
-                    "status": "#/$defs/StatusAction"
+                    "cancel": "#/components/schemas/CancelAction",
+                    "list": "#/components/schemas/ListAction",
+                    "resume": "#/components/schemas/ResumeAction",
+                    "start": "#/components/schemas/StartAction",
+                    "status": "#/components/schemas/StatusAction"
                   },
                   "propertyName": "action"
                 },
                 "oneOf": [
                   {
-                    "$ref": "#/$defs/StartAction"
+                    "$ref": "#/components/schemas/StartAction"
                   },
                   {
-                    "$ref": "#/$defs/StatusAction"
+                    "$ref": "#/components/schemas/StatusAction"
                   },
                   {
-                    "$ref": "#/$defs/CancelAction"
+                    "$ref": "#/components/schemas/CancelAction"
                   },
                   {
-                    "$ref": "#/$defs/ResumeAction"
+                    "$ref": "#/components/schemas/ResumeAction"
                   },
                   {
-                    "$ref": "#/$defs/ListAction"
+                    "$ref": "#/components/schemas/ListAction"
                   }
                 ],
                 "title": "Body",
@@ -7739,6 +7753,116 @@
         ]
       }
     },
+    "/v1/jobs/{job_id}": {
+      "get": {
+        "description": "async-job snapshot + task/1 descriptor.",
+        "operationId": "get_async_job_v1_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Get Async Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "description": "queued-only, idempotent re-cancel.",
+        "operationId": "cancel_async_job_v1_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated unique key (UUID) for this logical request. SDKs generate one automatically per POST and reuse it across transport retries; a retry with the same key replays the original result instead of charging twice on routes that honor it. Supply your own to dedupe across processes.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyHeader": []
+          }
+        ],
+        "summary": "Cancel Async Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
     "/v1/keys": {
       "get": {
         "operationId": "list_keys_v1_keys_get",
@@ -8257,6 +8381,22 @@
               "title": "Key",
               "type": "string"
             }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
@@ -8329,19 +8469,13 @@
         "operationId": "submit_map_v1_map_post",
         "parameters": [
           {
+            "description": "Client-generated unique key (UUID) for this logical request. SDKs generate one automatically per POST and reuse it across transport retries; a retry with the same key replays the original result instead of charging twice on routes that honor it. Supply your own to dedupe across processes.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Idempotency-Key"
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
@@ -10594,6 +10728,22 @@
             "schema": {
               "title": "Name",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
             }
           }
         ],
@@ -14593,6 +14743,6 @@
       "/v1/credits/estimate"
     ],
     "surface": "sdk",
-    "version": "2.4.3"
+    "version": "2.4.4"
   }
 }

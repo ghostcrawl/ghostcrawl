@@ -69,7 +69,7 @@ app = typer.Typer(
     name="ghostcrawl",
     # Version banner MUST track __version__ (2.4.2) — check_version_stamp.sh gates
     # this exact line so a stale literal (the old v0.5.0 drift) cannot linger.
-    help="GhostCrawl command-line interface (v2.4.3).",
+    help="GhostCrawl command-line interface (v2.4.4).",
     no_args_is_help=True,
     add_completion=False,
 )

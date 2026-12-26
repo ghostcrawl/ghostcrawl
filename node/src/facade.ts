@@ -2070,6 +2070,16 @@ export class GhostCrawlClient {
         return finalizeSearch(await this.request("GET", `/v1/search/jobs/${encodeURIComponent(jobId)}`));
     }
 
+    /** Fetch an async job snapshot — GET /v1/jobs/{job_id} (status + task/1). */
+    async getJob(jobId: string): Promise<Record<string, unknown>> {
+        return (await this.request("GET", `/v1/jobs/${encodeURIComponent(jobId)}`)) as Record<string, unknown>;
+    }
+
+    /** Cancel an async job — POST /v1/jobs/{job_id}/cancel (idempotent re-cancel). */
+    async cancelJob(jobId: string): Promise<Record<string, unknown>> {
+        return (await this.request("POST", `/v1/jobs/${encodeURIComponent(jobId)}/cancel`)) as Record<string, unknown>;
+    }
+
     /**
      * Get the current status of a deep-crawl run — GET /v1/crawl/deep/{run_id}.
      * Delegates to the generated `v1.crawl.deep.byRun_id` builder. Returns the run

@@ -8,10 +8,10 @@ The official TypeScript/JavaScript client for the [GhostCrawl](https://ghostcraw
 
 ## Install
 
-Published npm release **2.4.2** (pinned below). Version 2.4.3 is in source and pending publication; this pin moves to 2.4.3 once it publishes:
+Release **2.4.4** (candidate, publish after merge/rebuild) (pinned below):
 
 ```bash
-npm install @ghostcrawl/sdk@2.4.2
+npm install @ghostcrawl/sdk@2.4.4
 ```
 
 Requires Node.js >= 22.

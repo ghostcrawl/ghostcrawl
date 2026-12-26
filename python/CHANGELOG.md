@@ -5,7 +5,13 @@ All notable changes to the GhostCrawl Python client are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and this
 project follows semantic versioning.
 
-## [2.4.3] - candidate (in source, not yet published)
+## [2.4.4] - Unreleased (candidate, 2026-12-25)
+
+- Source version pinned to 2.4.4 with the product cut (operator patch
+  sequence 2.4.2 -> 2.4.3 -> 2.4.4). Publish follows merge/rebuild;
+  registries carry 2.4.3 until then.
+
+## [2.4.3] - 2026-12-23
 
 - Source version pinned to 2.4.3 with the product cut. This is the
   operator-directed patch sequence (2.4.2 -> 2.4.3 -> 2.4.4); the
@@ -15,7 +21,7 @@ project follows semantic versioning.
 - Additive API surface since 2.4.2: `POST /v1/credits/estimate`,
   `GET /v1/jobs/{job_id}`, `POST /v1/jobs/{job_id}/cancel`,
   `POST /v1/page/network` (spec copy refreshed, version-stamped 2.4.3).
-- Install pins stay at the published 2.4.2 until 2.4.3 publishes.
+- Published 2026-12-23; install pins move to 2.4.3.
 - 2.4.2 (2026-12-13) was published to the registries; entry backfilled
   here in summary only.
 

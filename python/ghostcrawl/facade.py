@@ -2315,6 +2315,31 @@ class GhostCrawlClient:
             )
         )
 
+    async def get_job(self, job_id: str) -> dict:
+        """Fetch an async job snapshot — ``GET /v1/jobs/{job_id}``.
+
+        Unified job authority (status + task/1 descriptor). No generated
+        builder exists for this route, so it goes through the shared Kiota
+        request adapter like :meth:`me`. Unknown/foreign ids raise the
+        not-found error (anti-enumeration shape).
+        """
+        from urllib.parse import quote
+
+        return await self._get_json(f"/v1/jobs/{quote(job_id, safe='')}")
+
+    async def cancel_job(self, job_id: str) -> dict:
+        """Cancel an async job — ``POST /v1/jobs/{job_id}/cancel``.
+
+        Idempotent re-cancel: cancelling an already-cancelled job returns
+        the cancelled snapshot; a terminal non-cancelled job raises the
+        conflict error. Same shared-adapter transport as :meth:`get_job`.
+        """
+        from urllib.parse import quote
+
+        return await self._request_json(
+            "POST", f"/v1/jobs/{quote(job_id, safe='')}/cancel"
+        )
+
     async def crawl_status(self, run_id: str) -> dict:
         """Get a deep-crawl run's status — ``GET /v1/crawl/deep/{run_id}``.
 
@@ -2363,17 +2388,21 @@ class GhostCrawlClient:
         return await self._get_json(path)
 
     async def _get_json(self, path: str) -> dict:
-        """GET ``path`` through the shared Kiota request adapter, decoded to a dict.
+        return await self._request_json("GET", path)
+
+    async def _request_json(self, method: str, path: str) -> dict:
+        """``method path`` through the shared Kiota request adapter, decoded to a dict.
 
         Delegates to the Kiota core transport (auth + base URL + middleware) via a
         raw ``RequestInformation`` — NOT a hand-rolled HTTP client. Used for the
-        promoted ``me()`` / ``usage()`` routes that have no generated builder.
+        promoted ``me()`` / ``usage()`` and jobs routes that have no generated
+        builder.
         """
         from kiota_abstractions.method import Method
         from kiota_abstractions.request_information import RequestInformation
 
         request_info = RequestInformation(
-            Method.GET, "{+baseurl}" + path, {}
+            getattr(Method, method), "{+baseurl}" + path, {}
         )
         request_info.path_parameters["baseurl"] = self._core.request_adapter.base_url
         request_info.headers.try_add("Accept", "application/json")

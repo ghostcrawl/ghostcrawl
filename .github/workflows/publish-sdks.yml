@@ -17,8 +17,8 @@ on:
     tags:
       # Window scoping (2026-12-13): exact window tags only, no globs,
       # so the NuGet tag can never cross-fire this workflow.
-      - 'v2.4.3-sdk'
-      - 'v2.4.3'
+      - 'v2.4.4-sdk'
+      - 'v2.4.4'
   workflow_dispatch:
 
 jobs:
@@ -98,7 +98,7 @@ jobs:
     # WR-03: bound to its exact tag + push event in steady state. A
     # workflow_dispatch run can never publish (publish jobs are skipped
     # wholesale on dispatch; dispatch runs the spike job's dry paths).
-    if: github.event_name == 'push' && github.ref_name == 'v2.4.3'
+    if: github.event_name == 'push' && github.ref_name == 'v2.4.4'
     runs-on: ubuntu-latest
     # Key-mode: no id-token permission (token publish mints no OIDC).
     permissions:
@@ -176,7 +176,7 @@ jobs:
     name: Publish PyPI projects (key-mode)
     # WR-03: PyPI fires ONLY on its own SDK tag (never on the npm tag);
     # workflow_dispatch skips publish jobs entirely (dry paths only).
-    if: github.event_name == 'push' && github.ref_name == 'v2.4.3-sdk'
+    if: github.event_name == 'push' && github.ref_name == 'v2.4.4-sdk'
     runs-on: ubuntu-latest
     environment: pypi
     # Key-mode: no id-token permission (twine token upload mints no OIDC;
